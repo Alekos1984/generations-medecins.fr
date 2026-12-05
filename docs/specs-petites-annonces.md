@@ -363,3 +363,9 @@ migrations `066`, `067` · fonctions `annonces-*`, `repondre-annonce`, `annonce-
 7. Dans Brevo : s'assurer que `NEWSLETTER_LIST_ID` est bien la liste des membres.
 
 **Limites connues** : appels réels à Gmail, Anthropic, OpenAI, Brevo et Supabase Auth non exercés (simulés) ; la fonction SQL `completer_mon_profil(jsonb)` n'est pas dans le dépôt (migrations 058/059 non versionnées), donc l'étape « fiche » de la page d'activation est à vérifier en base ; rebonds Brevo différés non remontés (pas de webhook) ; l'import du fichier est synchrone (à surveiller au-delà de quelques milliers de lignes).
+
+
+## 20. Décisions du bureau du 5 décembre 2026
+- **Aucune pièce jointe** (ni par e-mail ni depuis le site) : la publication est automatique, sans modération préalable, et un contenu illicite (images) engagerait le Syndicat. Les pièces reçues par e-mail sont ignorées. Le code de stockage reste en place mais désactivé (`ANNONCES_PIECES_ACTIVES=oui` pour le réactiver, à ne faire qu'avec une modération systématique des images).
+- **WhatsApp : API officielle Meta** (voir §9).
+- **Reprise** : toujours « Jeunes Médecins Île-de-France » et « Générations Médecins Île-de-France » ; ton chaleureux ; gratuité affirmée. Un extrait sans nom (première ligne du fichier) peut être versé au dépôt pour documenter la structure.

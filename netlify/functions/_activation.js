@@ -47,8 +47,8 @@ function verifierJetonDesinscription(jeton) {
 // ── Contenu des e-mails (docs/textes-annonces.md §C) ────────────────────────
 // Éléments que le bureau doit confirmer (cf. [[crochets]] du document) : valeurs par défaut surchargeables par variables d'environnement.
 const textes = () => ({
-  orga: process.env.REPRISE_NOM_ANCIENNE_ORGA || 'Jeunes Médecins',
-  origine: process.env.REPRISE_ORIGINE_FICHIER || 'de Jeunes Médecins, repris par Générations Médecins',
+  orga: process.env.REPRISE_NOM_ANCIENNE_ORGA || 'Jeunes Médecins Île-de-France',
+  origine: process.env.REPRISE_ORIGINE_FICHIER || 'de Jeunes Médecins Île-de-France, devenu Générations Médecins Île-de-France',
   contact: process.env.REPRISE_CONTACT_EMAIL || 'contact@generations-medecins.fr',
 });
 
@@ -67,7 +67,7 @@ function contenuMailReprise({ prenom, lien, lienDesinscription: lienDesinsc, rel
         titre: "Votre espace Générations Médecins n'attend plus que vous",
         corpsHtml: para(`Bonjour${p},`)
           + para("Il y a une semaine, nous vous avons écrit pour vous proposer d'activer votre espace adhérent. Cela prend moins d'une minute :")
-          + para("Les petites annonces entre médecins viennent d'ouvrir : pour passer une annonce, un simple e-mail suffit. Si vous n'êtes plus intéressé, ne faites rien, nous ne vous relancerons qu'une dernière fois.")
+          + para("Les petites annonces entre médecins viennent d'ouvrir : pour passer une annonce, un simple e-mail suffit, et il y a plein d'autres outils gratuits à découvrir. Si vous n'êtes plus intéressé, ne faites rien, nous ne vous relancerons qu'une dernière fois.")
           + para('Le bureau de Générations Médecins'),
         boutons: [{ texte: 'Activer mon compte', url: lien }],
         pied: piedDesinscription,
@@ -90,23 +90,28 @@ function contenuMailReprise({ prenom, lien, lienDesinscription: lienDesinsc, rel
     };
   }
   // Mail initial
-  const corps = para(`Bonjour${p},`)
-    + `<p style="margin:0 0 12px">Vous étiez adhérent de ${esc(t.orga)}. Cette association est devenue Générations Médecins, un syndicat de médecins indépendant, démocratique et opérationnel, qui prolonge ce travail avec les mêmes personnes et les mêmes convictions.</p>`
-    + `<p style="margin:0 0 12px">Nous avons préparé votre espace adhérent avec les informations que vous nous aviez confiées. <strong>Il vous suffit d'un clic pour l'activer</strong> :</p>`
+  const li = (t) => `<li style="margin-bottom:6px">${t}</li>`;
+  const corps = para(`Bonjour${p} 👋`)
+    + `<p style="margin:0 0 12px">Vous étiez adhérent de <strong>${esc(t.orga)}</strong>. Le syndicat a changé de nom : nous sommes devenus <strong>Générations Médecins Île-de-France</strong>, pour défendre une vision de la médecine et des médecins qui reste la nôtre : indépendante, démocratique, et surtout concrète. Mêmes convictions, même équipe, un site tout neuf pour agir ensemble.</p>`
+    + `<p style="margin:0 0 12px">Votre espace adhérent est déjà prêt, avec les informations que vous nous aviez confiées. <strong>Un clic suffit pour l'activer</strong> 👇</p>`
     + `<div style="margin:6px 0 18px"><a href="${esc(lien)}" style="display:inline-block;background:#1a4a80;color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;font-size:14px;text-decoration:none">Activer mon compte</a></div>`
-    + `<p style="margin:16px 0 4px">Vous y retrouverez, gratuitement :</p>`
-    + `<ul style="margin:0 0 12px 18px;padding:0">
-        <li style="margin-bottom:4px">les <strong>petites annonces</strong> entre médecins (cabinets, remplacements, collaborations, matériel, personnel) : pour en publier une, il suffit d'envoyer un e-mail ;</li>
-        <li style="margin-bottom:4px"><strong>SOS Juridique</strong> et une bibliothèque de courriers prêts à l'emploi ;</li>
-        <li style="margin-bottom:4px">les <strong>consultations des adhérents</strong> et notre veille réglementaire.</li></ul>`
-    + para("Rien n'est facturé : Générations Médecins est gratuit pour ses adhérents.")
+    + `<p style="margin:16px 0 4px">Ce qui vous attend, c'est gratuit et c'est fait pour vous :</p>`
+    + `<ul style="margin:0 0 12px 18px;padding:0">`
+    + li("📌 les <strong>petites annonces</strong> entre médecins (cabinets, remplacements, collaborations, matériel, personnel) : pour en passer une, un simple e-mail suffit")
+    + li("⚖️ <strong>SOS Juridique</strong> : une question, une réponse, sans prise de tête")
+    + li("📋 une <strong>bibliothèque de courriers</strong> prêts à l'emploi")
+    + li("🗳️ les <strong>consultations des adhérents</strong> : votre avis compte, et il pèse")
+    + li("📰 les <strong>Décrypteurs</strong> et notre veille réglementaire, pour comprendre les textes sans y passer la soirée")
+    + li("🔎 l'<strong>Observatoire</strong> et les actions du syndicat, de la grève au plaidoyer")
+    + `</ul>`
+    + para("Et pour que ce soit clair : Générations Médecins Île-de-France est gratuit pour ses adhérents. 🎉")
     + `<p style="margin:0 0 12px">Ce lien est personnel et valable 60 jours. Si le bouton ne fonctionne pas, copiez cette adresse dans votre navigateur : <span style="word-break:break-all;color:#1a4a80">${esc(lien)}</span></p>`
-    + `<p style="margin:0 0 12px;font-size:12px;color:#64748b;line-height:1.5"><em>Pourquoi ce message ?</em> Vos coordonnées figurent dans le fichier des adhérents ${esc(t.origine)}. Elles servent uniquement à vous donner accès à votre espace et à vous informer de la vie du syndicat. Vous pouvez vous opposer à ce traitement, demander l'accès, la rectification ou l'effacement de vos données en écrivant à ${esc(t.contact)} ; notre politique de confidentialité est disponible ici : <a href="${site}/politique-confidentialite.html" style="color:#1a4a80">${site}/politique-confidentialite.html</a>. Si vous ne souhaitez plus recevoir de message, ${lienDesinsc ? `<a href="${esc(lienDesinsc)}" style="color:#1a4a80">cliquez ici</a>` : 'répondez-nous'}.</p>`
-    + para('Excellente journée,\nLe bureau de Générations Médecins Île-de-France');
+    + `<p style="margin:0 0 12px;font-size:12px;color:#64748b;line-height:1.5"><em>Pourquoi ce message ?</em> Vous étiez adhérent de ${esc(t.orga)}, et vos coordonnées figurent dans le fichier ${esc(t.origine)}. Elles servent uniquement à vous donner accès à votre espace et à vous informer de la vie du syndicat. Vous pouvez vous opposer à ce traitement, demander l'accès, la rectification ou l'effacement de vos données en écrivant à ${esc(t.contact)} ; notre politique de confidentialité est disponible ici : <a href="${site}/politique-confidentialite.html" style="color:#1a4a80">${site}/politique-confidentialite.html</a>. Si vous ne souhaitez plus recevoir de message, ${lienDesinsc ? `<a href="${esc(lienDesinsc)}" style="color:#1a4a80">cliquez ici</a>` : 'répondez-nous'}.</p>`
+    + para('À très vite sur le site !\nLe bureau de Générations Médecins Île-de-France');
   return {
-    subject: 'Notre site fait peau neuve : votre espace adhérent vous attend',
+    subject: 'Notre site fait peau neuve ! Votre espace adhérent vous attend 🎉',
     html: gabarit({
-      titre: 'Notre site fait peau neuve',
+      titre: 'Notre site fait peau neuve !',
       apercu: 'Un clic pour activer votre compte Générations Médecins.',
       corpsHtml: corps,
     }),

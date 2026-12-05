@@ -100,32 +100,33 @@ inclure dans la newsletter et, si vous avez coché l'option, de les diffuser sur
 
 ## C. Mail de reprise des anciens adhérents
 
-**Objet** : Notre site fait peau neuve : votre espace adhérent vous attend
+**Objet** : Notre site fait peau neuve ! Votre espace adhérent vous attend 🎉
 **Texte d'aperçu** : Un clic pour activer votre compte Générations Médecins.
 
-> Bonjour {{prénom}},
+> Bonjour {{prénom}} 👋
 >
-> **Notre site fait peau neuve.**
+> Vous étiez adhérent de **Jeunes Médecins Île-de-France**. Le syndicat a changé de nom : nous sommes devenus **Générations Médecins Île-de-France**, pour défendre une vision de la médecine et des médecins qui reste la nôtre : indépendante, démocratique, et surtout concrète. Mêmes convictions, même équipe, un site tout neuf pour agir ensemble.
 >
-> Vous étiez adhérent de `[[Jeunes Médecins]]`. Cette association est devenue Générations Médecins, un syndicat de médecins indépendant, démocratique et opérationnel, qui prolonge ce travail avec les mêmes personnes et les mêmes convictions.
+> Votre espace adhérent est déjà prêt, avec les informations que vous nous aviez confiées. **Un clic suffit pour l'activer** 👇 **[ Activer mon compte ]**
 >
-> Nous avons préparé votre espace adhérent avec les informations que vous nous aviez confiées. **Il vous suffit d'un clic pour l'activer** :
+> Ce qui vous attend, c'est gratuit et c'est fait pour vous :
+> - 📌 les **petites annonces** entre médecins : pour en passer une, un simple e-mail suffit
+> - ⚖️ **SOS Juridique** : une question, une réponse, sans prise de tête
+> - 📋 une **bibliothèque de courriers** prêts à l'emploi
+> - 🗳️ les **consultations des adhérents** : votre avis compte, et il pèse
+> - 📰 les **Décrypteurs** et notre veille réglementaire
+> - 🔎 l'**Observatoire** et les actions du syndicat, de la grève au plaidoyer
 >
-> **[ Activer mon compte ]**
+> Et pour que ce soit clair : Générations Médecins Île-de-France est gratuit pour ses adhérents. 🎉
 >
-> Vous y retrouverez, gratuitement :
-> - les **petites annonces** entre médecins (cabinets, remplacements, collaborations, matériel, personnel) : pour en publier une, il suffit d'envoyer un e-mail ;
-> - **SOS Juridique** et une bibliothèque de courriers prêts à l'emploi ;
-> - les **consultations des adhérents** et notre veille réglementaire.
+> Ce lien est personnel et valable 60 jours.
 >
-> Rien n'est facturé : Générations Médecins est gratuit pour ses adhérents.
+> *Pourquoi ce message ?* Vous étiez adhérent de Jeunes Médecins Île-de-France, et vos coordonnées figurent dans le fichier `[[de Jeunes Médecins Île-de-France, devenu Générations Médecins Île-de-France]]`. Elles servent uniquement à vous donner accès à votre espace et à vous informer de la vie du syndicat. Vous pouvez vous opposer à ce traitement, demander l'accès, la rectification ou l'effacement de vos données à `[[contact@generations-medecins.fr]]`. [Politique de confidentialité] · [Se désinscrire]
 >
-> Ce lien est personnel et valable 60 jours. Si le bouton ne fonctionne pas, copiez cette adresse dans votre navigateur : {{lien}}
->
-> *Pourquoi ce message ?* Vos coordonnées figurent dans le fichier des adhérents `[[de Jeunes Médecins, repris par Générations Médecins en [[mois année]]]]`. Elles servent uniquement à vous donner accès à votre espace et à vous informer de la vie du syndicat. Vous pouvez vous opposer à ce traitement, demander l'accès, la rectification ou l'effacement de vos données en écrivant à `[[contact@generations-medecins.fr]]` ; notre politique de confidentialité est disponible ici : {{lien politique}}. Si vous ne souhaitez plus recevoir de message, [cliquez ici]({{lien désinscription}}).
->
-> Excellente journée,
+> À très vite sur le site !
 > Le bureau de Générations Médecins Île-de-France
+
+*Règle du bureau : ne jamais écrire « Jeunes Médecins » sans « Île-de-France » ; toujours « Générations Médecins Île-de-France est gratuit ».*
 
 ### Relance 1 (J+7)
 

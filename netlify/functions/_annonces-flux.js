@@ -266,6 +266,8 @@ async function traiterAnnonceAuth(id, authentifie) {
 }
 
 async function retenirPieces(gm, token, msg, annonceId) {
+  // Décision du bureau (5 déc. 2026) : aucune pièce jointe, car publication automatique sans modération préalable (risque de contenus illicites).
+  if (process.env.ANNONCES_PIECES_ACTIVES !== 'oui') return { images: 0, pdf: 0, ignorees: msg.pieces.filter(p => !(p.inline && p.taille < 20 * 1024)).length };
   let images = 0, pdf = 0, ignorees = 0;
   for (const p of msg.pieces) {
     const type = R.TYPES_PIECES[p.mime];

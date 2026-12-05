@@ -144,9 +144,9 @@ test('lienActivation : jeton signé avec le nonce de la fiche', async () => {
 test('E-mails : textes de reprise, relance 1 et relance 2', () => {
   const base = { prenom: 'Zoé', lien: 'https://x/lien', lienDesinscription: 'https://x/desinsc' };
   const m0 = act.contenuMailReprise({ ...base, relance: 0 });
-  assert.equal(m0.subject, 'Notre site fait peau neuve : votre espace adhérent vous attend');
-  assert.match(texte(m0.html), /Bonjour Zoé,/);
-  assert.match(texte(m0.html), /Il vous suffit d'un clic pour l'activer/);
+  assert.equal(m0.subject, 'Notre site fait peau neuve ! Votre espace adhérent vous attend 🎉');
+  assert.match(texte(m0.html), /Bonjour Zoé 👋/);
+  assert.match(texte(m0.html), /Un clic suffit pour l'activer/);
   assert.match(texte(m0.html), /valable 60 jours/);
   assert.match(texte(m0.html), /href="https:\/\/x\/desinsc"/);
   const m1 = act.contenuMailReprise({ ...base, relance: 1 });
@@ -155,7 +155,10 @@ test('E-mails : textes de reprise, relance 1 et relance 2', () => {
   const m2 = act.contenuMailReprise({ ...base, relance: 2 });
   assert.equal(m2.subject, 'Dernier rappel : activez votre compte Générations Médecins');
   assert.match(texte(m2.html), /C'est notre dernier message à ce sujet/);
-  assert.match(act.contenuMailReprise({ ...base, prenom: 'À compléter' }).html, /Bonjour,/);
+  assert.match(act.contenuMailReprise({ ...base, prenom: 'À compléter' }).html, /Bonjour 👋/);
+  // Consigne du bureau : jamais « Jeunes Médecins » sans « Île-de-France » ; gratuité affirmée
+  assert.doesNotMatch(texte(m0.html), /Jeunes Médecins(?! Île-de-France)/);
+  assert.match(texte(m0.html), /Générations Médecins Île-de-France est gratuit/);
 });
 
 // ── Neutralité de la demande de nouveau lien ─────────────────────────────────
