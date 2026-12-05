@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mes annonces - Générations Médecins</title>
+  <link rel="stylesheet" href="fonts/inter.css">
+  <link rel="icon" type="image/jpeg" href="logoGM.jpeg">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    [hidden]{display:none !important}
+    .wrap{max-width:960px;margin:0 auto}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .notice{background:rgba(42,109,184,.07);border:1.5px solid rgba(42,109,184,.2);border-radius:14px;padding:16px 20px;color:var(--blue-dark);font-size:.93rem;line-height:1.65;margin-bottom:22px}
+    .notice .actions{margin-top:12px;display:flex;flex-wrap:wrap;gap:10px}
+    .msg{border-radius:12px;padding:13px 16px;font-size:.92rem;line-height:1.55;margin:0 0 16px}
+    .msg-info{background:rgba(42,109,184,.08);color:var(--blue-dark)}
+    .msg-ok{background:rgba(98,192,64,.14);color:#2d7a1a}
+    .msg-err{background:#fee2e2;color:#b91c1c}
+    .empty{color:var(--muted);font-style:italic;font-size:.92rem;padding:18px 0}
+    .cards{display:grid;gap:14px}
+    .card{position:relative;display:block;text-decoration:none;color:inherit;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:18px 20px;transition:box-shadow .2s,border-color .2s}
+    a.card:hover,a.card:focus-visible{border-color:var(--blue);box-shadow:0 6px 24px rgba(26,74,128,.1);outline:none}
+    .card h3{font-size:1.05rem;font-weight:800;color:var(--ink);margin:8px 0 6px;line-height:1.35}
+    .card p{font-size:.9rem;color:var(--muted);line-height:1.55;margin:0 0 10px}
+    .meta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:.8rem;color:var(--muted)}
+    .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.72rem;font-weight:800}
+    .pill-offre{background:rgba(98,192,64,.15);color:#2d7a1a}
+    .pill-recherche{background:rgba(42,109,184,.12);color:var(--blue-dark)}
+    .pill-cat{background:var(--surface);color:var(--blue-dark)}
+    .pill-ok{background:rgba(98,192,64,.15);color:#2d7a1a}
+    .pill-wait{background:rgba(245,158,11,.14);color:#92400e}
+    .pill-off{background:rgba(100,116,139,.15);color:#475569}
+    .pill-bad{background:#fee2e2;color:#b91c1c}
+    .blur{filter:blur(6px);-webkit-user-select:none;user-select:none;pointer-events:none}
+    .btn-line{background:#fff;border:1.5px solid var(--line);color:var(--blue-dark)}
+    .btn-line:hover{border-color:var(--blue)}
+    .btn-danger{background:#fff;border:1.5px solid #fecaca;color:#b91c1c}
+    .btn-danger:hover{background:#fee2e2}
+    .btn:disabled{opacity:.5;cursor:default}
+    .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid rgba(42,109,184,.4);outline-offset:2px}
+    .field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+    .field label,.field .lbl{font-size:.82rem;font-weight:700;color:var(--blue-dark)}
+    .field input[type=text],.field input[type=number],.field input[type=date],.field select,.field textarea{font-family:inherit;font-size:.93rem;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+    .field textarea{min-height:140px;resize:vertical;line-height:1.55}
+    .field small{color:var(--muted);font-size:.78rem}
+    .checks{display:flex;flex-wrap:wrap;gap:8px 14px}
+    .checks label{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;font-weight:600;color:var(--ink);cursor:pointer}
+    .checks input{width:16px;height:16px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+    dialog{border:none;border-radius:18px;padding:26px 28px;max-width:560px;width:calc(100% - 32px);box-shadow:0 20px 70px rgba(23,54,95,.3);color:var(--ink);max-height:calc(100vh - 32px);overflow:auto}
+    dialog::backdrop{background:rgba(21,32,51,.55)}
+    dialog h2{font-size:1.2rem;font-weight:900;color:var(--blue-dark);margin:0 0 6px}
+    dialog .sub{font-size:.88rem;color:var(--muted);line-height:1.55;margin-bottom:16px}
+    dialog .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+    @media(max-width:640px){.grid2{grid-template-columns:1fr}.page-hero{padding:48px 20px 40px}dialog{padding:20px 18px}}
+
+    .h2{font-size:1.2rem;font-weight:800;color:var(--blue-dark);margin:34px 0 14px}
+    .stats{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.82rem;color:var(--muted);margin:8px 0 12px}
+    .stats b{color:var(--blue-dark)}
+    .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+    .btns .btn{padding:8px 15px;font-size:.82rem}
+    .card.cible{border-color:var(--blue);box-shadow:0 0 0 3px rgba(42,109,184,.18)}
+    .raison{font-size:.86rem;color:#b91c1c;margin:6px 0}
+    .alerte{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start}
+    .alerte h3{margin:0 0 4px}
+    .alerte .crit{font-size:.84rem;color:var(--muted);line-height:1.6}
+    fieldset.field{border:none;padding:0;margin:0 0 14px}
+    legend.lbl{padding:0;margin-bottom:5px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="logo">
+        <div class="logo-badge"><img src="logoGM.jpeg" alt="GM"></div>
+        <span>Générations<br>Médecins</span>
+      </a>
+      <nav>
+        <a href="decrypteurs.html">Les Décrypteurs</a>
+        <a href="news.html">News</a>
+        <a href="observatoire.html">Observatoire</a>
+        <a href="plaidoyer.html">Plaidoyer</a>
+        <a href="outils.html">Outils</a>
+        <a href="communaute.html">Communauté</a>
+        <a href="regions.html">Régions</a>
+        <a href="bureau.html">Bureau</a>
+      </nav>
+      <a href="connexion.html" id="header-login-link" style="font-size:.85rem;font-weight:700;color:var(--blue-dark);text-decoration:none;white-space:nowrap;">Se connecter</a>
+      <a href="adherer.html" class="btn btn-primary">Adhérer →</a>
+    </div>
+  </header>
+
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <span class="badge badge-blue">📢 Adhérents</span>
+      <h1>Mes annonces</h1>
+      <p>Suivez vos annonces, répondez à celles qui vous intéressent et créez des alertes pour ne rien manquer.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="section-inner">
+      <div class="wrap">
+        <div id="bandeau"></div>
+        <div id="flash" class="msg" role="status" hidden></div>
+        <div id="zone" hidden>
+          <div class="toolbar" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+            <div class="h2" style="margin:0">Mes annonces</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-primary" href="annonces.html">Publier ou parcourir</a></div>
+          </div>
+          <p class="meta" style="display:block;margin-bottom:14px">Pour publier par e-mail : écrivez à <strong>annonce@generations-medecins.fr</strong> depuis l'adresse de votre compte (3 photos et 1 PDF au maximum).</p>
+          <div class="cards" id="liste"><div class="empty">Chargement…</div></div>
+
+          <div class="toolbar" id="alertes" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:34px 0 14px">
+            <div class="h2" style="margin:0">Mes alertes</div>
+            <button type="button" class="btn btn-primary" id="btn-alerte">Nouvelle alerte</button>
+          </div>
+          <p class="meta" style="display:block;margin-bottom:14px">Une alerte vous prévient par e-mail dès qu'une annonce correspond à vos critères, tout de suite ou dans la lettre du vendredi.</p>
+          <div class="cards" id="liste-alertes"><div class="empty">Chargement…</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="dlg-edit" aria-labelledby="dlg-edit-titre">
+    <form method="dialog" id="form-edit">
+      <h2 id="dlg-edit-titre">Modifier mon annonce</h2>
+      <p class="sub">Si vous modifiez le titre ou le texte d'une annonce en ligne, elle peut repasser brièvement en relecture.</p>
+      <div class="field"><label for="e-titre">Titre</label><input type="text" id="e-titre" maxlength="90"></div>
+      <div class="field"><label for="e-resume">Texte de l'annonce</label><textarea id="e-resume" maxlength="2000"></textarea></div>
+      <div class="grid2">
+        <div class="field"><label for="e-ville">Ville</label><input type="text" id="e-ville" maxlength="120"></div>
+        <div class="field"><label for="e-cp">Code postal</label><input type="text" id="e-cp" maxlength="5" inputmode="numeric" pattern="\d{5}"></div>
+        <div class="field"><label for="e-spec">Spécialité</label><input type="text" id="e-spec" maxlength="120"></div>
+        <div class="field"><label for="e-tel">Téléphone affiché aux adhérents</label><input type="text" id="e-tel" maxlength="30"><small>Facultatif. Laissé vide : seul le bouton « Répondre » permet de vous joindre.</small></div>
+        <div class="field"><label for="e-d1">Date de début</label><input type="date" id="e-d1"></div>
+        <div class="field"><label for="e-d2">Date de fin</label><input type="date" id="e-d2"></div>
+        <div class="field"><label for="e-prix">Montant</label><input type="number" id="e-prix" min="0" step="any"></div>
+        <div class="field"><label for="e-unite">Unité</label><select id="e-unite"><option value="">—</option><option value="€/mois">€/mois</option><option value="€/jour">€/jour</option><option value="€">€</option><option value="% de rétrocession">% de rétrocession</option></select></div>
+      </div>
+      <fieldset class="field">
+        <legend class="lbl">Diffusion externe</legend>
+        <div class="checks">
+          <label><input type="checkbox" id="e-fb"> Facebook</label>
+          <label><input type="checkbox" id="e-wa"> WhatsApp</label>
+        </div>
+        <small>Un résumé sans coordonnées ni nom est diffusé une fois par semaine.</small>
+      </fieldset>
+      <div id="e-status" class="msg" role="status" hidden></div>
+      <div class="row">
+        <button type="button" class="btn btn-line" id="e-annuler">Fermer</button>
+        <button type="submit" class="btn btn-primary" id="e-enregistrer">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-alerte" aria-labelledby="dlg-al-titre">
+    <form method="dialog" id="form-alerte">
+      <h2 id="dlg-al-titre">Alerte</h2>
+      <p class="sub">Laissez un critère vide pour ne pas filtrer dessus.</p>
+      <div class="field"><label for="a-nom">Nom de l'alerte</label><input type="text" id="a-nom" maxlength="80" placeholder="Ex. Remplacements pédiatrie 92"></div>
+      <div class="field"><label for="a-sens">Je veux recevoir</label><select id="a-sens"><option value="">Les offres et les recherches</option><option value="offre">Les offres</option><option value="recherche">Les recherches</option></select></div>
+      <fieldset class="field"><legend class="lbl">Catégories</legend><div class="checks" id="a-cats"></div></fieldset>
+      <fieldset class="field"><legend class="lbl">Départements</legend><div class="checks" id="a-depts"></div></fieldset>
+      <div class="grid2">
+        <div class="field"><label for="a-spec">Spécialité</label><input type="text" id="a-spec" maxlength="120"></div>
+        <div class="field"><label for="a-mots">Mots-clés</label><input type="text" id="a-mots" maxlength="120" placeholder="Séparés par des virgules"></div>
+        <div class="field"><label for="a-freq">Fréquence</label><select id="a-freq"><option value="immediate">Immédiate (dès publication)</option><option value="hebdo">Une fois par semaine (vendredi)</option></select></div>
+        <div class="field"><span class="lbl">État</span><div class="checks" style="padding-top:8px"><label><input type="checkbox" id="a-actif" checked> Alerte active</label></div></div>
+      </div>
+      <div id="a-status" class="msg" role="status" hidden></div>
+      <div class="row">
+        <button type="button" class="btn btn-line" id="a-annuler">Fermer</button>
+        <button type="submit" class="btn btn-primary" id="a-enregistrer">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <a href="index.html" class="logo" style="margin-bottom:6px">
+          <div class="logo-badge"><img src="logoGM.jpeg" alt="GM"></div>
+          <span>Générations Médecins Île-de-France</span>
+        </a>
+        <p class="footer-copy">Mouvement médical indépendant · Île-de-France</p>
+      </div>
+      <div class="footer-links">
+        <a href="decrypteurs.html">Décrypteurs</a>
+        <a href="plaidoyer.html">Plaidoyer</a>
+        <a href="outils.html">Outils</a>
+        <a href="regions.html">Régions</a>
+        <a href="bureau.html">Bureau</a>
+        <a href="#">Contact</a>
+        <a href="mentions-legales.html">Mentions légales</a>
+        <a href="cgu.html">CGU</a>
+        <a href="politique-confidentialite.html">Confidentialité</a>
+      </div>
+    </div>
+  </footer>
+  <script src="vendor/supabase-2.119.1.min.js"></script>
+  <script src="security.js"></script>
+  <script src="auth-header.js"></script>
+  <script>
+  (function () {
+    const sb = supabase.createClient('https://faegpfkhlkkwmtaichin.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZhZWdwZmtobGtrd210YWljaGluIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwOTEyODQsImV4cCI6MjA5NTY2NzI4NH0.pHJjb5RIuhRPRi1shnKvScnpLk5Wd8wOiDrmG2143xo');
+    const E = escHtml;
+    const $ = (id) => document.getElementById(id);
+    const CAT = { location_cabinet:'Location de cabinet', remplacement:'Remplacement', collaboration:'Collaboration', recherche_associe:"Recherche d'associé", materiel_occasion:"Matériel d'occasion", secretariat:'Secrétariat', assistant_medical:'Assistant médical', recherche_infirmier:"Recherche d'infirmier(e)", colocation:'Colocation', autre:'Autre' };
+    const SENS = { offre:'Offre', recherche:'Recherche' };
+    const DEPTS = ['75','77','78','91','92','93','94','95'];
+    const STATUT = { recue:['Reçue','wait'], en_analyse:["En cours d'analyse",'wait'], en_attente_compte:['En attente de compte','wait'], en_attente_complements:['En attente de précisions','wait'], en_moderation:['En relecture','wait'], publiee:['En ligne','ok'], pourvue:['Pourvue','off'], suspendue:['Suspendue','off'], retiree:['Retirée','off'], refusee:['Refusée','bad'], expiree:['Expirée','off'] };
+    const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const fmtDate = (d) => { if (!d) return ''; const x = new Date(d); return isNaN(x) ? '' : x.toLocaleDateString('fr-FR'); };
+    const fmtPrix = (p, u) => (p == null || p === '') ? '' : new Intl.NumberFormat('fr-FR').format(p) + ' ' + (u || '€');
+    // Texte factice flouté : jamais le vrai contenu dans le DOM pour les non-adhérents
+    const FAUX = "Ce contenu est réservé aux adhérents connectés. Cabinet situé dans une commune desservie, disponible à partir de la prochaine période, conditions à discuter directement avec l'auteur de l'annonce, contact possible via le site.";
+    async function contexte() {
+      let session = null, membre = null;
+      try { const r = await sb.auth.getSession(); session = r.data && r.data.session; } catch (e) {}
+      if (session) {
+        try { const r = await sb.from('membres').select('id,prenom,nom,statut').eq('user_id', session.user.id).maybeSingle(); membre = r.data || null; } catch (e) {}
+      }
+      return { session, membre, actif: !!(membre && membre.statut === 'actif') };
+    }
+    function bandeauReserve(ctx) {
+      let txt = '<strong>Réservé aux adhérents.</strong> Les petites annonces ne sont lisibles que par les médecins adhérents connectés. Vous voyez ici les titres ; le reste est masqué.';
+      let btns = '<a class="btn btn-primary" href="connexion.html">Se connecter</a><a class="btn btn-line" href="adherer.html">Adhérer, c\'est gratuit</a>';
+      if (ctx.session && ctx.membre && ctx.membre.statut === 'en_attente') {
+        txt = '<strong>Votre compte est en cours de validation.</strong> Dès que le bureau l\'aura validé, vous pourrez lire et publier des annonces. En attendant, vous voyez les titres.';
+        btns = '<a class="btn btn-line" href="espace-membre.html">Mon espace</a>';
+      } else if (ctx.session && ctx.membre && ctx.membre.statut === 'suspendu') {
+        txt = '<strong>Votre compte est suspendu.</strong> L\'accès aux annonces est indisponible. Contactez le bureau.';
+        btns = '<a class="btn btn-line" href="espace-membre.html">Mon espace</a>';
+      } else if (ctx.session && !ctx.membre) {
+        txt = '<strong>Votre fiche adhérent est incomplète.</strong> Complétez-la depuis votre espace pour accéder aux annonces.';
+        btns = '<a class="btn btn-primary" href="espace-membre.html">Compléter ma fiche</a>';
+      }
+      return '<div class="notice" role="note">' + txt + '<div class="actions">' + btns + '</div></div>';
+    }
+    function afficher(el, cls, txt) { el.className = 'msg ' + cls; el.textContent = txt; el.hidden = false; }
+    function options(map, vide) { return (vide ? '<option value="">' + E(vide) + '</option>' : '') + Object.keys(map).map(k => '<option value="' + E(k) + '">' + E(map[k]) + '</option>').join(''); }
+
+    let ctx = null, annonces = [], alertes = [], enEdition = null, alerteEdit = null;
+
+    const reponsesPar = {};
+    const CHAMPS = 'id,sens,categorie,titre,resume,statut,suspendue_par,ville,code_postal,departement,specialite,date_debut,date_fin,prix,prix_unite,telephone_affiche,diffusion_facebook,diffusion_whatsapp,nb_vues,publiee_le,created_at,raison_refus,nb_relances';
+
+    function actionsPour(a) {
+      const b = [];
+      const btn = (act, txt, cls) => '<button type="button" class="btn ' + (cls || 'btn-line') + '" data-act="' + act + '" data-id="' + E(a.id) + '">' + txt + '</button>';
+      if (a.statut === 'publiee') b.push(btn('prolonger', 'Toujours d\'actualité'), btn('suspendre', 'Suspendre'), btn('pourvue', 'Marquer pourvue'));
+      if (a.statut === 'suspendue') {
+        if (a.suspendue_par === 'moderation') { /* pas de réactivation par l'auteur */ }
+        else b.push(btn('reactiver', 'Remettre en ligne', 'btn-primary'));
+        b.push(btn('pourvue', 'Marquer pourvue'));
+      }
+      if (!['refusee', 'retiree'].includes(a.statut)) b.push(btn('modifier', 'Modifier'));
+      if (a.statut !== 'retiree') b.push(btn('retirer', 'Retirer', 'btn-danger'));
+      return b.join('');
+    }
+    function carte(a) {
+      const s = STATUT[a.statut] || [a.statut, 'off'];
+      const lieu = [a.ville, a.departement ? '(' + a.departement + ')' : ''].filter(Boolean).join(' ');
+      let note = '';
+      if (a.statut === 'refusee' && a.raison_refus) note = '<p class="raison"><strong>Motif du refus :</strong> ' + E(a.raison_refus) + '</p>';
+      if (a.statut === 'suspendue' && a.suspendue_par === 'moderation') note = '<p class="raison">Annonce suspendue par la modération. Écrivez-nous si vous pensez à une erreur.</p>';
+      if (a.statut === 'suspendue' && a.suspendue_par === 'relance') note = '<p class="meta" style="margin:6px 0">Suspendue faute de réponse à nos relances : vous pouvez la remettre en ligne en un clic.</p>';
+      if (a.statut === 'en_attente_compte') note = '<p class="meta" style="margin:6px 0">En attente de l\'activation de votre compte (7 jours maximum).</p>';
+      return '<article class="card" id="a-' + E(a.id) + '">'
+        + '<div class="meta"><span class="pill pill-' + E(s[1]) + '">' + E(s[0]) + '</span>'
+        + (a.sens ? '<span class="pill pill-' + E(a.sens) + '">' + E(SENS[a.sens]) + '</span>' : '')
+        + (a.categorie ? '<span class="pill pill-cat">' + E(CAT[a.categorie] || a.categorie) + '</span>' : '') + '</div>'
+        + '<h3>' + E(a.titre || 'Annonce en cours de traitement') + '</h3>'
+        + (a.resume ? '<p>' + E(a.resume.length > 240 ? a.resume.slice(0, 240) + '…' : a.resume) + '</p>' : '')
+        + note
+        + '<div class="stats"><span><b>' + (a.nb_vues || 0) + '</b> vue' + ((a.nb_vues || 0) > 1 ? 's' : '') + '</span>'
+        + '<span><b>' + (reponsesPar[a.id] || 0) + '</b> réponse' + ((reponsesPar[a.id] || 0) > 1 ? 's' : '') + '</span>'
+        + (lieu ? '<span>📍 ' + E(lieu) + '</span>' : '')
+        + (a.publiee_le ? '<span>En ligne depuis le ' + E(fmtDate(a.publiee_le)) + '</span>' : '<span>Reçue le ' + E(fmtDate(a.created_at)) + '</span>') + '</div>'
+        + '<div class="btns">' + (a.statut === 'publiee' ? '<a class="btn btn-line" href="' + E('annonce.html?id=' + encodeURIComponent(a.id)) + '">Voir</a>' : '') + actionsPour(a) + '</div>'
+        + '</article>';
+    }
+    function rendreListe() {
+      $('liste').innerHTML = annonces.length ? annonces.map(carte).join('')
+        : '<div class="empty">Vous n\'avez pas encore d\'annonce. Envoyez un e-mail à annonce@generations-medecins.fr ou utilisez le bouton « Publier » de la page des annonces.</div>';
+      const h = location.hash.replace('#', '');
+      if (UUID.test(h)) { const el = document.getElementById('a-' + h); if (el) { el.classList.add('cible'); el.scrollIntoView({ block: 'center' }); } }
+    }
+    async function chargerAnnonces() {
+      try {
+        const r = await sb.from('petites_annonces').select(CHAMPS).eq('membre_id', ctx.membre.id).order('created_at', { ascending: false });
+        if (r.error) throw r.error;
+        annonces = r.data || [];
+        const ids = annonces.map(a => a.id);
+        Object.keys(reponsesPar).forEach(k => delete reponsesPar[k]);
+        if (ids.length) {
+          const rr = await sb.from('annonces_reponses').select('annonce_id').in('annonce_id', ids);
+          (rr.data || []).forEach(x => { reponsesPar[x.annonce_id] = (reponsesPar[x.annonce_id] || 0) + 1; });
+        }
+        rendreListe();
+      } catch (e) { $('liste').innerHTML = '<div class="empty">Impossible de charger vos annonces pour le moment.</div>'; }
+    }
+
+    // Actions de l'auteur
+    $('liste').addEventListener('click', async (ev) => {
+      const b = ev.target.closest('button[data-act]'); if (!b) return;
+      const act = b.dataset.act, id = b.dataset.id;
+      const a = annonces.find(x => x.id === id); if (!a) return;
+      if (act === 'modifier') { ouvrirEdition(a); return; }
+      if (act === 'retirer' && !confirm('Retirer cette annonce ? Elle ne sera plus visible et ne pourra pas être remise en ligne.')) return;
+      b.disabled = true;
+      const { error } = await sb.rpc('annonce_action', { p_id: id, p_action: act });
+      if (error) { afficher($('flash'), 'msg-err', 'Action impossible : ' + (error.message || 'réessayez.')); b.disabled = false; return; }
+      const textes = { suspendre: 'Annonce suspendue.', reactiver: 'Annonce remise en ligne.', pourvue: 'Annonce marquée comme pourvue. Merci de nous avoir tenus informés !', prolonger: 'Merci : votre annonce reste en ligne.', retirer: 'Annonce retirée.' };
+      afficher($('flash'), 'msg-ok', textes[act] || 'Fait.');
+      await chargerAnnonces();
+    });
+
+    // Édition
+    const dlgE = $('dlg-edit');
+    function ouvrirEdition(a) {
+      enEdition = a; $('e-status').hidden = true;
+      $('e-titre').value = a.titre || ''; $('e-resume').value = a.resume || '';
+      $('e-ville').value = a.ville || ''; $('e-cp').value = a.code_postal || ''; $('e-spec').value = a.specialite || '';
+      $('e-tel').value = a.telephone_affiche || ''; $('e-d1').value = a.date_debut || ''; $('e-d2').value = a.date_fin || '';
+      $('e-prix').value = a.prix == null ? '' : a.prix; $('e-unite').value = a.prix_unite || '';
+      $('e-fb').checked = !!a.diffusion_facebook; $('e-wa').checked = !!a.diffusion_whatsapp;
+      dlgE.showModal(); $('e-titre').focus();
+    }
+    $('e-annuler').addEventListener('click', () => dlgE.close());
+    $('form-edit').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const a = enEdition; if (!a) return;
+      const cp = $('e-cp').value.trim();
+      if (cp && !/^\d{5}$/.test(cp)) { afficher($('e-status'), 'msg-err', 'Le code postal doit comporter 5 chiffres.'); return; }
+      const btn = $('e-enregistrer'); btn.disabled = true; btn.textContent = 'Enregistrement…';
+      try {
+        const p = {
+          ville: $('e-ville').value.trim(), code_postal: cp, specialite: $('e-spec').value.trim(),
+          telephone_affiche: $('e-tel').value.trim(), date_debut: $('e-d1').value, date_fin: $('e-d2').value,
+          prix: $('e-prix').value, prix_unite: $('e-unite').value,
+          diffusion_facebook: $('e-fb').checked, diffusion_whatsapp: $('e-wa').checked,
+        };
+        const r1 = await sb.rpc('annonce_modifier_champs', { p_id: a.id, p });
+        if (r1.error) throw new Error(r1.error.message || 'Enregistrement impossible.');
+        let message = 'Modifications enregistrées.';
+        const titre = $('e-titre').value.trim(), resume = $('e-resume').value.trim();
+        if (titre !== (a.titre || '') || resume !== (a.resume || '')) {
+          const { data: { session } } = await sb.auth.getSession();
+          if (!session) throw new Error('Session expirée : reconnectez-vous.');
+          const r = await fetch('/.netlify/functions/annonces-modifier', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
+            body: JSON.stringify({ annonce_id: a.id, titre, resume }),
+          });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok || j.ok === false) throw new Error(j.message || j.error || 'Le texte n\'a pas pu être modifié.');
+          if (j.message) message = j.message;
+          else if (j.statut === 'en_moderation') message = 'Modifications enregistrées. Votre annonce repasse brièvement en relecture.';
+        }
+        dlgE.close(); afficher($('flash'), 'msg-ok', message);
+        await chargerAnnonces();
+      } catch (e) { afficher($('e-status'), 'msg-err', e.message || 'Enregistrement impossible.'); }
+      finally { btn.disabled = false; btn.textContent = 'Enregistrer'; }
+    });
+
+    // Alertes
+    $('a-cats').innerHTML = Object.keys(CAT).map(k => '<label><input type="checkbox" name="a-cat" value="' + E(k) + '"> ' + E(CAT[k]) + '</label>').join('');
+    $('a-depts').innerHTML = DEPTS.map(d => '<label><input type="checkbox" name="a-dept" value="' + d + '"> ' + d + '</label>').join('');
+    const cochees = (name) => Array.from(document.querySelectorAll('input[name="' + name + '"]:checked')).map(x => x.value);
+    const descAlerte = (al) => [al.sens ? SENS[al.sens] + 's' : 'Offres et recherches',
+        al.categories && al.categories.length ? al.categories.map(c => CAT[c] || c).join(', ') : 'toutes catégories',
+        al.departements && al.departements.length ? 'départements ' + al.departements.join(', ') : 'tous départements',
+        al.specialite && 'spécialité « ' + al.specialite + ' »', al.mots_cles && 'mots-clés « ' + al.mots_cles + ' »',
+        al.frequence === 'hebdo' ? 'envoi hebdomadaire' : 'envoi immédiat'].filter(Boolean).join(' · ');
+    function rendreAlertes() {
+      $('liste-alertes').innerHTML = alertes.length ? alertes.map(al =>
+        '<article class="card"><div class="alerte"><div><h3>' + E(al.nom || 'Alerte sans nom') + ' ' + (al.actif ? '' : '<span class="pill pill-off">En pause</span>') + '</h3>'
+        + '<div class="crit">' + E(descAlerte(al)) + '</div></div>'
+        + '<div class="btns"><button type="button" class="btn btn-line" data-al="edit" data-id="' + E(al.id) + '">Modifier</button>'
+        + '<button type="button" class="btn btn-danger" data-al="del" data-id="' + E(al.id) + '">Supprimer</button></div></div></article>').join('')
+        : '<div class="empty">Aucune alerte. Créez-en une pour être prévenu des annonces qui vous intéressent.</div>';
+    }
+    async function chargerAlertes() {
+      try {
+        const r = await sb.from('annonces_alertes').select('*').eq('membre_id', ctx.membre.id).order('created_at', { ascending: false });
+        if (r.error) throw r.error; alertes = r.data || []; rendreAlertes();
+      } catch (e) { $('liste-alertes').innerHTML = '<div class="empty">Impossible de charger vos alertes.</div>'; }
+    }
+    const dlgA = $('dlg-alerte');
+    function ouvrirAlerte(al) {
+      alerteEdit = al || null; $('a-status').hidden = true;
+      $('dlg-al-titre').textContent = al ? "Modifier l'alerte" : 'Nouvelle alerte';
+      $('a-nom').value = al ? al.nom || '' : ''; $('a-sens').value = al && al.sens || '';
+      document.querySelectorAll('input[name="a-cat"]').forEach(x => { x.checked = !!(al && al.categories && al.categories.includes(x.value)); });
+      document.querySelectorAll('input[name="a-dept"]').forEach(x => { x.checked = !!(al && al.departements && al.departements.includes(x.value)); });
+      $('a-spec').value = al && al.specialite || ''; $('a-mots').value = al && al.mots_cles || '';
+      $('a-freq').value = al && al.frequence || 'immediate'; $('a-actif').checked = al ? !!al.actif : true;
+      dlgA.showModal(); $('a-nom').focus();
+    }
+    $('btn-alerte').addEventListener('click', () => ouvrirAlerte(null));
+    $('a-annuler').addEventListener('click', () => dlgA.close());
+    $('liste-alertes').addEventListener('click', async (ev) => {
+      const b = ev.target.closest('button[data-al]'); if (!b) return;
+      const al = alertes.find(x => x.id === b.dataset.id); if (!al) return;
+      if (b.dataset.al === 'edit') { ouvrirAlerte(al); return; }
+      if (!confirm('Supprimer cette alerte ?')) return;
+      const { error } = await sb.from('annonces_alertes').delete().eq('id', al.id);
+      if (error) { afficher($('flash'), 'msg-err', 'Suppression impossible.'); return; }
+      afficher($('flash'), 'msg-ok', 'Alerte supprimée.'); chargerAlertes();
+    });
+    $('form-alerte').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const row = {
+        membre_id: ctx.membre.id, nom: $('a-nom').value.trim() || null, sens: $('a-sens').value || null,
+        categories: cochees('a-cat'), departements: cochees('a-dept'),
+        specialite: $('a-spec').value.trim() || null, mots_cles: $('a-mots').value.trim() || null,
+        frequence: $('a-freq').value, actif: $('a-actif').checked,
+      };
+      const btn = $('a-enregistrer'); btn.disabled = true;
+      const q = alerteEdit ? sb.from('annonces_alertes').update(row).eq('id', alerteEdit.id) : sb.from('annonces_alertes').insert(row);
+      const { error } = await q;
+      btn.disabled = false;
+      if (error) { afficher($('a-status'), 'msg-err', "L'alerte n'a pas pu être enregistrée."); return; }
+      dlgA.close(); afficher($('flash'), 'msg-ok', 'Alerte enregistrée.'); chargerAlertes();
+    });
+
+    (async () => {
+      ctx = await contexte();
+      if (!ctx.session) { $('bandeau').innerHTML = '<div class="notice"><strong>Connectez-vous pour gérer vos annonces.</strong><div class="actions"><a class="btn btn-primary" href="connexion.html">Se connecter</a><a class="btn btn-line" href="adherer.html">Adhérer</a></div></div>'; return; }
+      if (!ctx.actif) { $('bandeau').innerHTML = bandeauReserve(ctx); return; }
+      $('zone').hidden = false;
+      chargerAnnonces(); chargerAlertes();
+    })();
+  })();
+  </script>
+</body>
+</html>

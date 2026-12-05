@@ -20,6 +20,36 @@
 [functions."newsletter-cron"]
   schedule = "0 6 1,15 * *"
 
+# ── Petites annonces ───────────────────────────────────────────────────────
+# Relève de la boîte annonce@ : toutes les 5 minutes
+[functions."annonces-mail-cron"]
+  schedule = "*/5 * * * *"
+
+# Relances « toujours d'actualité ? » : chaque jour à 8 h UTC
+[functions."annonces-relances-cron"]
+  schedule = "0 8 * * *"
+
+# Lettre hebdomadaire : vendredi 14 h (Paris). Deux déclenchements UTC (été/hiver), seul celui où il est 14 h à Paris s'exécute.
+[functions."annonces-newsletter-cron"]
+  schedule = "0 12,13 * * 5"
+
+# Reprise des anciens adhérents : envoi quotidien par vagues (inactif tant que la campagne n'est pas activée dans l'admin)
+[functions."reprise-cron"]
+  schedule = "30 7 * * *"
+
+# Pages « teaser » indexables des annonces et plan du site
+[[redirects]]
+  from = "/annonces/*"
+  to = "/.netlify/functions/annonce-public?p=:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/sitemap-annonces.xml"
+  to = "/.netlify/functions/annonce-public?sitemap=1"
+  status = 200
+  force = true
+
 [[headers]]
   for = "/*"
   [headers.values]

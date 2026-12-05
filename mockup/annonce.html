@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Annonce - Générations Médecins</title>
+  <link rel="stylesheet" href="fonts/inter.css">
+  <link rel="icon" type="image/jpeg" href="logoGM.jpeg">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    [hidden]{display:none !important}
+    .wrap{max-width:960px;margin:0 auto}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .notice{background:rgba(42,109,184,.07);border:1.5px solid rgba(42,109,184,.2);border-radius:14px;padding:16px 20px;color:var(--blue-dark);font-size:.93rem;line-height:1.65;margin-bottom:22px}
+    .notice .actions{margin-top:12px;display:flex;flex-wrap:wrap;gap:10px}
+    .msg{border-radius:12px;padding:13px 16px;font-size:.92rem;line-height:1.55;margin:0 0 16px}
+    .msg-info{background:rgba(42,109,184,.08);color:var(--blue-dark)}
+    .msg-ok{background:rgba(98,192,64,.14);color:#2d7a1a}
+    .msg-err{background:#fee2e2;color:#b91c1c}
+    .empty{color:var(--muted);font-style:italic;font-size:.92rem;padding:18px 0}
+    .cards{display:grid;gap:14px}
+    .card{position:relative;display:block;text-decoration:none;color:inherit;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:18px 20px;transition:box-shadow .2s,border-color .2s}
+    a.card:hover,a.card:focus-visible{border-color:var(--blue);box-shadow:0 6px 24px rgba(26,74,128,.1);outline:none}
+    .card h3{font-size:1.05rem;font-weight:800;color:var(--ink);margin:8px 0 6px;line-height:1.35}
+    .card p{font-size:.9rem;color:var(--muted);line-height:1.55;margin:0 0 10px}
+    .meta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:.8rem;color:var(--muted)}
+    .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.72rem;font-weight:800}
+    .pill-offre{background:rgba(98,192,64,.15);color:#2d7a1a}
+    .pill-recherche{background:rgba(42,109,184,.12);color:var(--blue-dark)}
+    .pill-cat{background:var(--surface);color:var(--blue-dark)}
+    .pill-ok{background:rgba(98,192,64,.15);color:#2d7a1a}
+    .pill-wait{background:rgba(245,158,11,.14);color:#92400e}
+    .pill-off{background:rgba(100,116,139,.15);color:#475569}
+    .pill-bad{background:#fee2e2;color:#b91c1c}
+    .blur{filter:blur(6px);-webkit-user-select:none;user-select:none;pointer-events:none}
+    .btn-line{background:#fff;border:1.5px solid var(--line);color:var(--blue-dark)}
+    .btn-line:hover{border-color:var(--blue)}
+    .btn-danger{background:#fff;border:1.5px solid #fecaca;color:#b91c1c}
+    .btn-danger:hover{background:#fee2e2}
+    .btn:disabled{opacity:.5;cursor:default}
+    .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid rgba(42,109,184,.4);outline-offset:2px}
+    .field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+    .field label,.field .lbl{font-size:.82rem;font-weight:700;color:var(--blue-dark)}
+    .field input[type=text],.field input[type=number],.field input[type=date],.field select,.field textarea{font-family:inherit;font-size:.93rem;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+    .field textarea{min-height:140px;resize:vertical;line-height:1.55}
+    .field small{color:var(--muted);font-size:.78rem}
+    .checks{display:flex;flex-wrap:wrap;gap:8px 14px}
+    .checks label{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;font-weight:600;color:var(--ink);cursor:pointer}
+    .checks input{width:16px;height:16px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+    dialog{border:none;border-radius:18px;padding:26px 28px;max-width:560px;width:calc(100% - 32px);box-shadow:0 20px 70px rgba(23,54,95,.3);color:var(--ink);max-height:calc(100vh - 32px);overflow:auto}
+    dialog::backdrop{background:rgba(21,32,51,.55)}
+    dialog h2{font-size:1.2rem;font-weight:900;color:var(--blue-dark);margin:0 0 6px}
+    dialog .sub{font-size:.88rem;color:var(--muted);line-height:1.55;margin-bottom:16px}
+    dialog .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+    @media(max-width:640px){.grid2{grid-template-columns:1fr}.page-hero{padding:48px 20px 40px}dialog{padding:20px 18px}}
+
+    .wrap{max-width:820px}
+    .box{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:26px 28px;margin-bottom:22px}
+    .box h1{font-size:1.5rem;font-weight:900;color:var(--ink);margin:10px 0 12px;line-height:1.3;letter-spacing:-.01em}
+    .desc{white-space:pre-wrap;font-size:.97rem;line-height:1.75;color:var(--ink);margin:14px 0 18px}
+    .infos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:16px 0}
+    .infos div{background:var(--surface);border-radius:12px;padding:10px 14px;font-size:.84rem;color:var(--muted)}
+    .infos b{display:block;color:var(--blue-dark);font-size:.95rem;margin-top:2px}
+    .pieces{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 4px}
+    .pieces a.vignette{display:block;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;width:150px;height:110px;background:var(--surface)}
+    .pieces a.vignette img{width:100%;height:100%;object-fit:cover}
+    .pieces a.doc{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;font-weight:700;color:var(--blue-dark);text-decoration:none;font-size:.9rem}
+    .pieces a:hover,.pieces a:focus-visible{border-color:var(--blue)}
+    .actions-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+    .lien-signaler{background:none;border:none;color:var(--muted);font-family:inherit;font-size:.82rem;text-decoration:underline;cursor:pointer;padding:6px}
+    .back{display:inline-block;margin-bottom:16px;font-size:.88rem;font-weight:700;color:var(--blue);text-decoration:none}
+    .precis{margin:8px 0 0 0;padding:0;list-style:none;font-size:.9rem;line-height:1.7}
+    .precis li{padding:3px 0;border-bottom:1px solid var(--line)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="index.html" class="logo">
+        <div class="logo-badge"><img src="logoGM.jpeg" alt="GM"></div>
+        <span>Générations<br>Médecins</span>
+      </a>
+      <nav>
+        <a href="decrypteurs.html">Les Décrypteurs</a>
+        <a href="news.html">News</a>
+        <a href="observatoire.html">Observatoire</a>
+        <a href="plaidoyer.html">Plaidoyer</a>
+        <a href="outils.html">Outils</a>
+        <a href="communaute.html">Communauté</a>
+        <a href="regions.html">Régions</a>
+        <a href="bureau.html">Bureau</a>
+      </nav>
+      <a href="connexion.html" id="header-login-link" style="font-size:.85rem;font-weight:700;color:var(--blue-dark);text-decoration:none;white-space:nowrap;">Se connecter</a>
+      <a href="adherer.html" class="btn btn-primary">Adhérer →</a>
+    </div>
+  </header>
+
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <span class="badge badge-blue">📢 Adhérents</span>
+      <h1>Petite annonce</h1>
+      <p>Une annonce entre médecins adhérents.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="section-inner">
+      <div class="wrap">
+        <a class="back" href="annonces.html">← Toutes les annonces</a>
+        <div id="bandeau"></div>
+        <div id="flash" class="msg" role="status" hidden></div>
+        <div id="contenu"><div class="empty">Chargement…</div></div>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="dlg-repondre" aria-labelledby="dlg-rep-titre">
+    <form method="dialog" id="form-repondre">
+      <h2 id="dlg-rep-titre">Répondre à l'annonce</h2>
+      <p class="sub"><strong>Votre adresse e-mail sera communiquée à l'auteur</strong> pour qu'il puisse vous répondre directement. Le syndicat conserve la date de votre réponse, mais pas son contenu.</p>
+      <div class="field">
+        <label for="r-msg">Votre message</label>
+        <textarea id="r-msg" maxlength="1500" required placeholder="Présentez-vous brièvement et précisez ce qui vous intéresse : disponibilités, questions…"></textarea>
+        <small><span id="r-compte">0</span> / 1 500 caractères</small>
+      </div>
+      <div id="r-status" class="msg" role="status" hidden></div>
+      <div class="row">
+        <button type="button" class="btn btn-line" id="r-annuler">Fermer</button>
+        <button type="submit" class="btn btn-primary" id="r-envoyer">Envoyer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-signaler" aria-labelledby="dlg-sig-titre">
+    <form method="dialog" id="form-signaler">
+      <h2 id="dlg-sig-titre">Signaler cette annonce</h2>
+      <p class="sub">Publicité, clause de non-concurrence, cession de patientèle, contenu trompeur ou discriminatoire, données de patients : dites-nous ce qui pose problème. Le bureau examinera l'annonce.</p>
+      <div class="field">
+        <label for="s-motif">Motif</label>
+        <textarea id="s-motif" maxlength="500" required style="min-height:100px"></textarea>
+      </div>
+      <div id="s-status" class="msg" role="status" hidden></div>
+      <div class="row">
+        <button type="button" class="btn btn-line" id="s-annuler">Annuler</button>
+        <button type="submit" class="btn btn-danger" id="s-envoyer">Confirmer le signalement</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <a href="index.html" class="logo" style="margin-bottom:6px">
+          <div class="logo-badge"><img src="logoGM.jpeg" alt="GM"></div>
+          <span>Générations Médecins Île-de-France</span>
+        </a>
+        <p class="footer-copy">Mouvement médical indépendant · Île-de-France</p>
+      </div>
+      <div class="footer-links">
+        <a href="decrypteurs.html">Décrypteurs</a>
+        <a href="plaidoyer.html">Plaidoyer</a>
+        <a href="outils.html">Outils</a>
+        <a href="regions.html">Régions</a>
+        <a href="bureau.html">Bureau</a>
+        <a href="#">Contact</a>
+        <a href="mentions-legales.html">Mentions légales</a>
+        <a href="cgu.html">CGU</a>
+        <a href="politique-confidentialite.html">Confidentialité</a>
+      </div>
+    </div>
+  </footer>
+  <script src="vendor/supabase-2.119.1.min.js"></script>
+  <script src="security.js"></script>
+  <script src="auth-header.js"></script>
+  <script>
+  (function () {
+    const sb = supabase.createClient('https://faegpfkhlkkwmtaichin.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZhZWdwZmtobGtrd210YWljaGluIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwOTEyODQsImV4cCI6MjA5NTY2NzI4NH0.pHJjb5RIuhRPRi1shnKvScnpLk5Wd8wOiDrmG2143xo');
+    const E = escHtml;
+    const $ = (id) => document.getElementById(id);
+    const CAT = { location_cabinet:'Location de cabinet', remplacement:'Remplacement', collaboration:'Collaboration', recherche_associe:"Recherche d'associé", materiel_occasion:"Matériel d'occasion", secretariat:'Secrétariat', assistant_medical:'Assistant médical', recherche_infirmier:"Recherche d'infirmier(e)", colocation:'Colocation', autre:'Autre' };
+    const SENS = { offre:'Offre', recherche:'Recherche' };
+    const DEPTS = ['75','77','78','91','92','93','94','95'];
+    const STATUT = { recue:['Reçue','wait'], en_analyse:["En cours d'analyse",'wait'], en_attente_compte:['En attente de compte','wait'], en_attente_complements:['En attente de précisions','wait'], en_moderation:['En relecture','wait'], publiee:['En ligne','ok'], pourvue:['Pourvue','off'], suspendue:['Suspendue','off'], retiree:['Retirée','off'], refusee:['Refusée','bad'], expiree:['Expirée','off'] };
+    const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const fmtDate = (d) => { if (!d) return ''; const x = new Date(d); return isNaN(x) ? '' : x.toLocaleDateString('fr-FR'); };
+    const fmtPrix = (p, u) => (p == null || p === '') ? '' : new Intl.NumberFormat('fr-FR').format(p) + ' ' + (u || '€');
+    // Texte factice flouté : jamais le vrai contenu dans le DOM pour les non-adhérents
+    const FAUX = "Ce contenu est réservé aux adhérents connectés. Cabinet situé dans une commune desservie, disponible à partir de la prochaine période, conditions à discuter directement avec l'auteur de l'annonce, contact possible via le site.";
+    async function contexte() {
+      let session = null, membre = null;
+      try { const r = await sb.auth.getSession(); session = r.data && r.data.session; } catch (e) {}
+      if (session) {
+        try { const r = await sb.from('membres').select('id,prenom,nom,statut').eq('user_id', session.user.id).maybeSingle(); membre = r.data || null; } catch (e) {}
+      }
+      return { session, membre, actif: !!(membre && membre.statut === 'actif') };
+    }
+    function bandeauReserve(ctx) {
+      let txt = '<strong>Réservé aux adhérents.</strong> Les petites annonces ne sont lisibles que par les médecins adhérents connectés. Vous voyez ici les titres ; le reste est masqué.';
+      let btns = '<a class="btn btn-primary" href="connexion.html">Se connecter</a><a class="btn btn-line" href="adherer.html">Adhérer, c\'est gratuit</a>';
+      if (ctx.session && ctx.membre && ctx.membre.statut === 'en_attente') {
+        txt = '<strong>Votre compte est en cours de validation.</strong> Dès que le bureau l\'aura validé, vous pourrez lire et publier des annonces. En attendant, vous voyez les titres.';
+        btns = '<a class="btn btn-line" href="espace-membre.html">Mon espace</a>';
+      } else if (ctx.session && ctx.membre && ctx.membre.statut === 'suspendu') {
+        txt = '<strong>Votre compte est suspendu.</strong> L\'accès aux annonces est indisponible. Contactez le bureau.';
+        btns = '<a class="btn btn-line" href="espace-membre.html">Mon espace</a>';
+      } else if (ctx.session && !ctx.membre) {
+        txt = '<strong>Votre fiche adhérent est incomplète.</strong> Complétez-la depuis votre espace pour accéder aux annonces.';
+        btns = '<a class="btn btn-primary" href="espace-membre.html">Compléter ma fiche</a>';
+      }
+      return '<div class="notice" role="note">' + txt + '<div class="actions">' + btns + '</div></div>';
+    }
+    function afficher(el, cls, txt) { el.className = 'msg ' + cls; el.textContent = txt; el.hidden = false; }
+    function options(map, vide) { return (vide ? '<option value="">' + E(vide) + '</option>' : '') + Object.keys(map).map(k => '<option value="' + E(k) + '">' + E(map[k]) + '</option>').join(''); }
+
+    const id = new URLSearchParams(location.search).get('id') || '';
+    let ctx = null, annonce = null;
+
+    function badges(a) {
+      return '<div class="meta"><span class="pill pill-' + E(a.sens || 'offre') + '">' + E(SENS[a.sens] || 'Annonce') + '</span>'
+        + '<span class="pill pill-cat">' + E(CAT[a.categorie] || 'Annonce') + '</span></div>';
+    }
+    function cellule(titre, val) { return val ? '<div>' + E(titre) + '<b>' + E(val) + '</b></div>' : ''; }
+
+    function rendreApercu(a) {
+      $('contenu').innerHTML = '<article class="box">' + badges(a)
+        + '<h1>' + E(a.titre) + '</h1>'
+        + '<div class="infos">' + cellule('Département', a.departement) + cellule('Publiée le', fmtDate(a.date_publication)) + '</div>'
+        + '<p class="desc blur" aria-hidden="true">' + E(FAUX) + '</p>'
+        + '<div class="meta"><span class="blur" aria-hidden="true">Contact, pièces jointes et détails réservés aux adhérents</span></div>'
+        + '</article>';
+    }
+
+    function precisions(det) {
+      if (!det || typeof det !== 'object' || Array.isArray(det)) return '';
+      const items = Object.keys(det).filter(k => det[k] != null && typeof det[k] !== 'object' && String(det[k]).trim() !== '').slice(0, 12);
+      if (!items.length) return '';
+      return '<h2 style="font-size:1rem;font-weight:800;color:var(--blue-dark);margin:16px 0 4px">Précisions</h2><ul class="precis">'
+        + items.map(k => '<li><strong>' + E(k.replace(/_/g, ' ')) + ' :</strong> ' + E(String(det[k]).slice(0, 200)) + '</li>').join('') + '</ul>';
+    }
+
+    async function pieces(a) {
+      let rows = [];
+      try { const r = await sb.from('annonces_pieces').select('id,type,nom,chemin,mime').eq('annonce_id', a.id); rows = r.data || []; } catch (e) {}
+      if (!rows.length) return '';
+      const items = await Promise.all(rows.map(async p => {
+        try {
+          const { data } = await sb.storage.from('annonces').createSignedUrl(p.chemin, 600);
+          if (!data || !data.signedUrl) return '';
+          const u = safeUrl(data.signedUrl);
+          return p.type === 'image'
+            ? '<a class="vignette" href="' + E(u) + '" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir la photo ' + E(p.nom) + '"><img src="' + E(u) + '" alt="' + E(p.nom) + '" loading="lazy"></a>'
+            : '<a class="doc" href="' + E(u) + '" target="_blank" rel="noopener noreferrer">📄 ' + E(p.nom) + '</a>';
+        } catch (e) { return ''; }
+      }));
+      const html = items.join('');
+      return html ? '<h2 style="font-size:1rem;font-weight:800;color:var(--blue-dark);margin:16px 0 4px">Pièces jointes</h2><div class="pieces">' + html + '</div>' : '';
+    }
+
+    async function rendreComplet(a) {
+      const proprio = !!(ctx.membre && a.membre_id && a.membre_id === ctx.membre.id);
+      const lieu = [a.ville, a.departement ? '(' + a.departement + ')' : ''].filter(Boolean).join(' ');
+      const dates = a.date_debut ? 'Du ' + fmtDate(a.date_debut) + (a.date_fin ? ' au ' + fmtDate(a.date_fin) : '') : '';
+      let statut = '';
+      if (a.statut !== 'publiee') { const s = STATUT[a.statut] || [a.statut, 'off']; statut = '<div class="msg msg-info">Cette annonce n\'est pas en ligne : <strong>' + E(s[0]) + '</strong>.</div>'; }
+      const pj = await pieces(a);
+      $('contenu').innerHTML = '<article class="box">' + statut + badges(a)
+        + '<h1>' + E(a.titre || 'Annonce') + '</h1>'
+        + '<div class="infos">' + cellule('Lieu', lieu) + cellule('Spécialité', a.specialite) + cellule('Dates', dates)
+        + cellule('Conditions financières', fmtPrix(a.prix, a.prix_unite)) + cellule('Téléphone', a.telephone_affiche)
+        + cellule('Publiée le', fmtDate(a.publiee_le)) + '</div>'
+        + (a.resume ? '<div class="desc">' + E(a.resume) + '</div>' : '')
+        + precisions(a.details) + pj
+        + '<p class="meta" style="display:block;margin-top:16px">Publiée par un médecin adhérent' + (a.specialite ? ' · ' + E(a.specialite) : '') + (a.departement ? ' · département ' + E(a.departement) : '') + '</p>'
+        + '<div class="actions-row">'
+        + (proprio ? '<a class="btn btn-primary" href="' + E('mes-annonces.html#' + a.id) + '">Gérer mon annonce</a>'
+                   : (a.statut === 'publiee' ? '<button type="button" class="btn btn-primary" id="btn-repondre">Répondre</button>' : ''))
+        + (!proprio && a.statut === 'publiee' ? '<button type="button" class="lien-signaler" id="btn-signaler">Signaler cette annonce</button>' : '')
+        + '</div></article>';
+      if (!proprio && a.statut === 'publiee') {
+        $('btn-repondre').addEventListener('click', () => { $('r-status').hidden = true; $('dlg-repondre').showModal(); $('r-msg').focus(); });
+        $('btn-signaler').addEventListener('click', () => { $('s-status').hidden = true; $('dlg-signaler').showModal(); $('s-motif').focus(); });
+        sb.rpc('annonce_compter_vue', { p_id: a.id }).then(() => {}, () => {});
+      }
+    }
+
+    // Répondre
+    $('r-annuler').addEventListener('click', () => $('dlg-repondre').close());
+    $('r-msg').addEventListener('input', () => { $('r-compte').textContent = $('r-msg').value.length; });
+    $('form-repondre').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const message = $('r-msg').value.trim();
+      if (message.length < 10) { afficher($('r-status'), 'msg-err', 'Votre message est trop court.'); return; }
+      const btn = $('r-envoyer'); btn.disabled = true; btn.textContent = 'Envoi…';
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session) throw new Error('Session expirée : reconnectez-vous.');
+        const r = await fetch('/.netlify/functions/repondre-annonce', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
+          body: JSON.stringify({ annonce_id: annonce.id, message }),
+        });
+        const j = await r.json().catch(() => ({}));
+        if (r.status === 429) throw new Error('Trop de messages envoyés, réessayez plus tard.');
+        if (!r.ok || j.ok === false) throw new Error(j.message || j.error || "L'envoi a échoué. Réessayez.");
+        $('r-msg').value = ''; $('r-compte').textContent = '0';
+        $('dlg-repondre').close();
+        afficher($('flash'), 'msg-ok', "Votre message a été transmis à l'auteur, qui vous répondra directement par e-mail.");
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (e) { afficher($('r-status'), 'msg-err', e.message || "L'envoi a échoué."); }
+      finally { btn.disabled = false; btn.textContent = 'Envoyer'; }
+    });
+
+    // Signaler
+    $('s-annuler').addEventListener('click', () => $('dlg-signaler').close());
+    $('form-signaler').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const motif = $('s-motif').value.trim();
+      if (!motif) return;
+      const btn = $('s-envoyer'); btn.disabled = true;
+      try {
+        const { error } = await sb.from('annonces_signalements').insert({ annonce_id: annonce.id, par_membre_id: ctx.membre.id, motif });
+        if (error && error.code === '23505') throw new Error('Vous avez déjà signalé cette annonce.');
+        if (error) throw new Error('Le signalement a échoué. Réessayez.');
+        $('s-motif').value = '';
+        $('dlg-signaler').close();
+        afficher($('flash'), 'msg-ok', 'Merci, votre signalement a été transmis au bureau.');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (e) { afficher($('s-status'), 'msg-err', e.message); }
+      finally { btn.disabled = false; }
+    });
+
+    (async () => {
+      if (!UUID.test(id)) { $('contenu').innerHTML = '<div class="empty">Annonce introuvable.</div>'; return; }
+      ctx = await contexte();
+      try {
+        if (ctx.actif) {
+          const r = await sb.from('petites_annonces')
+            .select('id,sens,categorie,titre,resume,ville,departement,specialite,date_debut,date_fin,prix,prix_unite,publiee_le,membre_id,statut,telephone_affiche,details')
+            .eq('id', id).maybeSingle();
+          if (r.error) throw r.error;
+          annonce = r.data;
+          if (!annonce) { $('contenu').innerHTML = '<div class="empty">Cette annonce n\'existe plus ou n\'est plus en ligne.</div>'; return; }
+          document.title = (annonce.titre || 'Annonce') + ' - Générations Médecins';
+          await rendreComplet(annonce);
+        } else {
+          $('bandeau').innerHTML = bandeauReserve(ctx);
+          const r = await sb.from('annonces_apercu').select('id,sens,categorie,titre,departement,date_publication').eq('id', id).maybeSingle();
+          if (r.error) throw r.error;
+          if (!r.data) { $('contenu').innerHTML = '<div class="empty">Cette annonce n\'existe plus ou n\'est plus en ligne.</div>'; return; }
+          rendreApercu(r.data);
+        }
+      } catch (e) { $('contenu').innerHTML = '<div class="empty">Impossible de charger l\'annonce pour le moment.</div>'; }
+    })();
+  })();
+  </script>
+</body>
+</html>

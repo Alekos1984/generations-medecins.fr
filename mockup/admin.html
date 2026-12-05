@@ -548,6 +548,40 @@
       .ce-q-type { display: none; }
       .ce-pk { padding: 16px 12px; }
     }
+  
+    /* ── Annonces & Reprise (admin) ─────────────────────────── */
+    .an-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:18px; border-bottom:1.5px solid var(--line); }
+    .an-tab { padding:9px 16px; background:none; border:none; border-bottom:3px solid transparent; font-family:inherit; font-size:.84rem; font-weight:700; color:var(--muted); cursor:pointer; }
+    .an-tab.active { color:var(--blue); border-bottom-color:var(--blue); }
+    .an-pane { display:none; } .an-pane.active { display:block; }
+    .an-badge { display:none; margin-left:auto; background:#dc2626; color:#fff; border-radius:999px; font-size:.68rem; font-weight:800; padding:1px 7px; }
+    .an-badge.on { display:inline-block; }
+    .an-flag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:.68rem; font-weight:700; margin:0 4px 4px 0; background:rgba(245,158,11,.14); color:#b06c00; }
+    .an-flag.bloquant { background:rgba(220,38,38,.12); color:#b91c1c; }
+    .an-flag.info { background:rgba(42,109,184,.1); color:var(--blue); }
+    .an-st { display:inline-block; padding:2px 9px; border-radius:999px; font-size:.7rem; font-weight:700; background:var(--surface); color:var(--ink); white-space:nowrap; }
+    .an-st.publiee { background:rgba(98,192,64,.14); color:#2d7a1a; }
+    .an-st.en_moderation, .an-st.en_attente_compte, .an-st.en_attente_complements { background:rgba(245,158,11,.14); color:#b06c00; }
+    .an-st.refusee, .an-st.retiree, .an-st.suspendue { background:rgba(220,38,38,.1); color:#b91c1c; }
+    .an-card { background:#fff; border:1.5px solid var(--line); border-radius:var(--r); padding:18px; margin-bottom:16px; }
+    .an-card h4 { font-size:1rem; font-weight:800; color:var(--blue-dark); margin:0 0 4px; }
+    .an-cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:12px; }
+    @media (max-width:900px) { .an-cols { grid-template-columns:1fr; } }
+    .an-box { background:var(--surface); border-radius:10px; padding:12px; font-size:.82rem; }
+    .an-box h5 { font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); margin:0 0 8px; }
+    .an-pre { white-space:pre-wrap; word-break:break-word; font-family:inherit; font-size:.82rem; line-height:1.55; margin:0; max-height:280px; overflow:auto; }
+    .an-in { width:100%; padding:8px 10px; border:1.5px solid var(--line); border-radius:8px; font-family:inherit; font-size:.84rem; margin-bottom:8px; box-sizing:border-box; }
+    .an-meta { display:grid; grid-template-columns:auto 1fr; gap:3px 10px; font-size:.8rem; }
+    .an-meta dt { color:var(--muted); } .an-meta dd { margin:0; }
+    .an-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+    .an-note { background:#fff7e0; border:1.5px solid #f3d27a; border-radius:10px; padding:11px 14px; font-size:.82rem; margin-bottom:16px; }
+    .an-bar { height:9px; background:var(--line); border-radius:999px; overflow:hidden; margin-top:5px; }
+    .an-bar > i { display:block; height:100%; background:var(--grad); }
+    .an-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:18px; }
+    .an-kpi { background:#fff; border:1.5px solid var(--line); border-radius:var(--r); padding:14px; }
+    .an-kpi b { display:block; font-size:1.4rem; color:var(--blue-dark); }
+    .an-kpi span { font-size:.76rem; color:var(--muted); }
+    .an-row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
   </style>
 </head>
 <body style="visibility:hidden">
@@ -579,6 +613,10 @@
         <span class="icon">🪪</span><span>RPPS</span>
       </button>
 
+      <button class="sidebar-link super-admin-only" onclick="showSection('reprise-admin')" id="nav-reprise-admin" style="display:none">
+        <span class="icon">📥</span><span>Reprise adhérents</span>
+      </button>
+
       <div class="sidebar-section-label">Contenu</div>
 
       <button class="sidebar-link" onclick="showSection('plaidoyer-admin')" id="nav-plaidoyer-admin">
@@ -589,6 +627,11 @@
       </button>
       <button class="sidebar-link" onclick="showSection('consultations-admin')" id="nav-consultations-admin">
         <span class="icon">🗳️</span><span>Consultations</span>
+      </button>
+
+      <div class="sidebar-section-label">Annonces</div>
+      <button class="sidebar-link" onclick="showSection('annonces-admin')" id="nav-annonces-admin">
+        <span class="icon">📢</span><span>Annonces</span><span class="an-badge" id="an-badge"></span>
       </button>
 
       <div class="sidebar-section-label">Communication</div>
@@ -1060,6 +1103,125 @@
             <thead><tr><th>Consultation</th><th>Questionnaire</th><th>Statut</th><th>Clôture</th><th>Participation</th><th></th></tr></thead>
             <tbody id="cs-tbody"><tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px">Chargement…</td></tr></tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- Section: Annonces (modération, newsletters, diffusions, paramètres) -->
+      <div id="section-annonces-admin" class="section-panel">
+        <div class="main-header">
+          <div class="main-title">Petites annonces</div>
+          <div class="main-sub">Annonces reçues par e-mail ou saisies sur le site, modération, newsletters du vendredi, diffusions et paramètres.</div>
+        </div>
+        <div class="an-tabs" id="an-tabs">
+          <button type="button" class="an-tab active" data-an-tab="toutes">Toutes</button>
+          <button type="button" class="an-tab" data-an-tab="traiter">À traiter <span class="an-badge" id="an-badge-tab"></span></button>
+          <button type="button" class="an-tab" data-an-tab="bidon">Signalées « bidon »</button>
+          <button type="button" class="an-tab" data-an-tab="newsletters">Newsletters</button>
+          <button type="button" class="an-tab" data-an-tab="diffusions">Diffusions</button>
+          <button type="button" class="an-tab" data-an-tab="parametres">Paramètres</button>
+        </div>
+
+        <div class="an-pane active" id="an-pane-toutes">
+          <div class="filters">
+            <input class="filter-input" id="an-f-q" type="search" placeholder="Rechercher un titre, un auteur…">
+            <select class="filter-select" id="an-f-statut"><option value="">Tous les statuts</option></select>
+            <select class="filter-select" id="an-f-cat"><option value="">Toutes les catégories</option></select>
+            <input class="filter-input" id="an-f-dept" type="text" maxlength="3" placeholder="Dép." style="width:80px">
+            <select class="filter-select" id="an-f-flag"><option value="">Tous les drapeaux</option></select>
+            <span class="filter-count" id="an-f-count"></span>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Titre</th><th>Catégorie</th><th>Dép.</th><th>Statut</th><th>Auteur</th><th>Publiée</th><th>Confiance</th><th>Drapeaux</th></tr></thead>
+            <tbody id="an-tbody-toutes"><tr><td colspan="8" class="table-loading">Chargement…</td></tr></tbody>
+          </table></div>
+        </div>
+
+        <div class="an-pane" id="an-pane-traiter">
+          <div class="an-row"><button type="button" class="btn-action" id="an-traiter-reload">↻ Actualiser</button><span class="filter-count" id="an-traiter-count"></span></div>
+          <div id="an-traiter-list"><div class="table-loading">Chargement…</div></div>
+        </div>
+
+        <div class="an-pane" id="an-pane-bidon">
+          <div class="an-note">Une annonce marquée « bidon » est retirée de la publication immédiatement. Les signalements viennent des adhérents (bouton « Signaler » sur la page de l'annonce).</div>
+          <div id="an-bidon-list"><div class="table-loading">Chargement…</div></div>
+        </div>
+
+        <div class="an-pane" id="an-pane-newsletters">
+          <div class="an-row">
+            <span class="main-sub" style="margin:0">Envoi automatique chaque vendredi à 14 h (Paris), seulement s'il y a une nouvelle annonce.</span>
+            <button type="button" class="btn-primary-sm super-admin-only" id="an-nl-send" style="display:none;margin-left:auto">Envoyer maintenant</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Période</th><th>Annonces</th><th>Statut</th><th>Raison</th><th>Campagne Brevo</th></tr></thead>
+            <tbody id="an-tbody-nl"><tr><td colspan="5" class="table-loading">Chargement…</td></tr></tbody>
+          </table></div>
+        </div>
+
+        <div class="an-pane" id="an-pane-diffusions">
+          <div id="an-diff-list"><div class="table-loading">Chargement…</div></div>
+        </div>
+
+        <div class="an-pane" id="an-pane-parametres">
+          <div class="card-form" style="max-width:760px">
+            <h3>Paramètres des petites annonces</h3>
+            <div class="form-grid">
+              <div class="form-group"><label for="an-p-regions">Régions actives (sigles séparés par des virgules)</label><input id="an-p-regions" type="text" placeholder="IDF"></div>
+              <div class="form-group"><label for="an-p-seuil">Seuil de confiance pour publier seul (0 à 1)</label><input id="an-p-seuil" type="number" min="0" max="1" step="0.01"></div>
+              <div class="form-group"><label for="an-p-modjusqua">Tout en modération jusqu'au</label><input id="an-p-modjusqua" type="date"></div>
+              <div class="form-group"><label for="an-p-rjours">Relance de l'auteur tous les (jours)</label><input id="an-p-rjours" type="number" min="1" max="365" step="1"></div>
+              <div class="form-group"><label for="an-p-rmax">Relances sans réponse avant suspension</label><input id="an-p-rmax" type="number" min="1" max="20" step="1"></div>
+            </div>
+            <h3 style="margin-top:22px">Fourchettes de prix par catégorie (€, min – max)</h3>
+            <div id="an-p-prix" class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"></div>
+            <div class="an-actions">
+              <button type="button" class="btn-primary-sm" id="an-p-save">Enregistrer</button>
+              <button type="button" class="btn-action super-admin-only" id="an-p-ingest" style="display:none">Relever la boîte maintenant</button>
+            </div>
+            <div id="an-p-msg" class="main-sub"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Reprise des anciens adhérents (super-admin) -->
+      <div id="section-reprise-admin" class="section-panel">
+        <div class="main-header">
+          <div class="main-title">Reprise des anciens adhérents</div>
+          <div class="main-sub">Import du fichier de l'ancienne organisation, envoi des liens d'activation « Notre site fait peau neuve », suivi.</div>
+        </div>
+        <div class="an-note"><strong>Ne jamais déposer ce fichier dans le dépôt ni dans un canal public.</strong> Il est lu dans votre navigateur et envoyé une seule fois au serveur ; il n'est pas conservé.</div>
+
+        <div class="an-kpis" id="rp-kpis"></div>
+        <div class="card-form" style="max-width:760px">
+          <h3>Suivi de la campagne</h3>
+          <div id="rp-bars"></div>
+          <div class="an-row" style="margin-top:14px">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:.85rem"><input type="checkbox" id="rp-actif"> Campagne active</label>
+            <label style="font-size:.85rem">Par jour <input type="number" id="rp-parjour" min="1" max="2000" step="1" style="width:90px;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px"></label>
+            <button type="button" class="btn-action" id="rp-save">Enregistrer</button>
+          </div>
+          <div class="an-actions">
+            <button type="button" class="btn-primary-sm" id="rp-send">Envoyer un lot maintenant</button>
+            <button type="button" class="btn-action" id="rp-refresh">↻ Actualiser</button>
+          </div>
+          <h3 style="margin-top:22px">Envoyer un test</h3>
+          <div class="an-row">
+            <input class="an-in" id="rp-test-emails" type="text" placeholder="a@exemple.fr, b@exemple.fr (10 maximum)" style="flex:1;margin:0">
+            <button type="button" class="btn-action" id="rp-test">Envoyer le test</button>
+          </div>
+          <div id="rp-msg" class="main-sub"></div>
+        </div>
+
+        <div class="card-form" style="max-width:760px;margin-top:18px">
+          <h3>Importer le fichier (CSV)</h3>
+          <div class="an-row">
+            <input type="file" id="rp-file" accept=".csv,text/csv,text/plain">
+            <input class="an-in" id="rp-lot" type="text" maxlength="60" placeholder="Nom du lot (ex. jm-2026-12)" style="width:230px;margin:0">
+          </div>
+          <div class="an-actions" style="margin-top:0">
+            <button type="button" class="btn-action" id="rp-preview">1. Aperçu (n'écrit rien)</button>
+            <button type="button" class="btn-primary-sm" id="rp-import" disabled>2. Importer</button>
+          </div>
+          <div id="rp-report" style="margin-top:14px"></div>
         </div>
       </div>
 
@@ -6863,6 +7025,407 @@
       terminer(false);
     }
   };
+
+  // ══════════════════════════════════════════════════════════════
+  // Petites annonces (admin) et Reprise des anciens adhérents
+  // ══════════════════════════════════════════════════════════════
+  const AN_STATUTS = ['recue','en_analyse','en_attente_compte','en_attente_complements','en_moderation','publiee','pourvue','suspendue','retiree','refusee','expiree'];
+  const AN_STATUT_LIB = { recue:'Reçue', en_analyse:'En analyse', en_attente_compte:'Attente de compte', en_attente_complements:'Attente de compléments', en_moderation:'En modération', publiee:'Publiée', pourvue:'Pourvue', suspendue:'Suspendue', retiree:'Retirée', refusee:'Refusée', expiree:'Expirée' };
+  const AN_CATS = { location_cabinet:'Location de cabinet', remplacement:'Remplacement', collaboration:'Collaboration', recherche_associe:'Recherche d\'associé', materiel_occasion:'Matériel d\'occasion', secretariat:'Secrétariat', assistant_medical:'Assistant médical', recherche_infirmier:'Recherche d\'infirmier', colocation:'Colocation', autre:'Autre' };
+  const AN_FLAGS = ['spam','arnaque','contenu_illegal','discrimination','promesse_douteuse','exercice_illegal','loyer_aberrant','doublon','non_concurrence','publicite','categorie_interdite','donnees_patient','expediteur_non_authentifie','hors_perimetre'];
+  const AN_ATTENTE = ['en_moderation','en_attente_compte','en_attente_complements'];
+  const anCache = { toutes: [] };
+  const anById = id => document.getElementById(id);
+  const anFmt = s => s ? new Date(s).toLocaleString('fr-FR', { dateStyle:'short', timeStyle:'short' }) : '-';
+  const anStatut = s => `<span class="an-st ${esc(s)}">${esc(AN_STATUT_LIB[s] || s || '-')}</span>`;
+  const anCat = a => (a.sens ? (a.sens === 'offre' ? 'Offre' : 'Recherche') + ' · ' : '') + (AN_CATS[a.categorie] || a.categorie || '-');
+  const anFlags = a => (Array.isArray(a.drapeaux) ? a.drapeaux : []).map(f => `<span class="an-flag ${esc(f && f.gravite)}" title="${esc(f && f.motif)}">${esc(f && f.code)}</span>`).join('');
+  const anAuteur = a => a.membres ? `${esc(a.membres.prenom)} ${esc(a.membres.nom)}<div class="td-email">${esc(a.membres.email)}</div>` : (a.expediteur_email ? `<span class="td-email">${esc(a.expediteur_email)} (sans compte)</span>` : '-');
+
+  async function anPost(url, body) {
+    const { data: { session } } = await sb.auth.getSession();
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (session ? session.access_token : '') }, body: JSON.stringify(body || {}) });
+    const txt = await res.text();
+    let data = {}; try { data = txt ? JSON.parse(txt) : {}; } catch { data = { raw: txt }; }
+    return { ok: res.ok, status: res.status, data };
+  }
+
+  // Compteur sur le menu : annonces à traiter (modération, attente, bloquées > 15 min)
+  async function anBadge() {
+    try {
+      const il15 = new Date(Date.now() - 15 * 60000).toISOString();
+      const [a, b] = await Promise.all([
+        sb.from('petites_annonces').select('id', { count: 'exact', head: true }).in('statut', AN_ATTENTE),
+        sb.from('petites_annonces').select('id', { count: 'exact', head: true }).in('statut', ['recue','en_analyse']).lt('created_at', il15),
+      ]);
+      const n = (a.count || 0) + (b.count || 0);
+      ['an-badge','an-badge-tab'].forEach(id => { const el = anById(id); if (!el) return; el.textContent = n; el.classList.toggle('on', n > 0); });
+    } catch (e) { /* silencieux */ }
+  }
+
+  function anTab(name) {
+    document.querySelectorAll('#an-tabs .an-tab').forEach(b => b.classList.toggle('active', b.dataset.anTab === name));
+    document.querySelectorAll('.an-pane').forEach(p => p.classList.toggle('active', p.id === 'an-pane-' + name));
+    ({ toutes: anLoadToutes, traiter: anLoadTraiter, bidon: anLoadBidon, newsletters: anLoadNl, diffusions: anLoadDiff, parametres: anLoadParam })[name]();
+  }
+  anById('an-tabs').addEventListener('click', ev => { const b = ev.target.closest('.an-tab'); if (b) anTab(b.dataset.anTab); });
+
+  // ── 1. Toutes ───────────────────────────────────────────────
+  function anInitFiltres() {
+    const s = anById('an-f-statut'), c = anById('an-f-cat'), f = anById('an-f-flag');
+    if (s.options.length > 1) return;
+    AN_STATUTS.forEach(x => s.insertAdjacentHTML('beforeend', `<option value="${esc(x)}">${esc(AN_STATUT_LIB[x])}</option>`));
+    Object.keys(AN_CATS).forEach(x => c.insertAdjacentHTML('beforeend', `<option value="${esc(x)}">${esc(AN_CATS[x])}</option>`));
+    AN_FLAGS.forEach(x => f.insertAdjacentHTML('beforeend', `<option value="${esc(x)}">${esc(x)}</option>`));
+    ['an-f-q','an-f-statut','an-f-cat','an-f-dept','an-f-flag'].forEach(id => anById(id).addEventListener(id === 'an-f-q' || id === 'an-f-dept' ? 'input' : 'change', anRenderToutes));
+  }
+  async function anLoadToutes() {
+    anInitFiltres();
+    const { data, error } = await sb.from('petites_annonces')
+      .select('id,titre,sens,categorie,departement,statut,publiee_le,created_at,score_confiance,drapeaux,expediteur_email,bidon,membres(prenom,nom,email)')
+      .order('created_at', { ascending: false }).limit(500);
+    if (error) { anById('an-tbody-toutes').innerHTML = `<tr><td colspan="8" class="table-empty">Erreur de chargement : ${esc(error.message)}</td></tr>`; return; }
+    anCache.toutes = data || [];
+    anRenderToutes();
+  }
+  function anRenderToutes() {
+    const q = anById('an-f-q').value.trim().toLowerCase(), st = anById('an-f-statut').value, ct = anById('an-f-cat').value;
+    const dp = anById('an-f-dept').value.trim(), fl = anById('an-f-flag').value;
+    const rows = anCache.toutes.filter(a => {
+      if (st && a.statut !== st) return false;
+      if (ct && a.categorie !== ct) return false;
+      if (dp && a.departement !== dp) return false;
+      if (fl && !(Array.isArray(a.drapeaux) && a.drapeaux.some(f => f && f.code === fl))) return false;
+      if (q) {
+        const h = [a.titre, a.expediteur_email, a.membres && a.membres.prenom, a.membres && a.membres.nom, a.membres && a.membres.email].join(' ').toLowerCase();
+        if (!h.includes(q)) return false;
+      }
+      return true;
+    });
+    anById('an-f-count').textContent = `${rows.length} annonce(s)`;
+    anById('an-tbody-toutes').innerHTML = rows.length ? rows.map(a => `<tr>
+      <td class="td-name">${esc(a.titre || '(sans titre)')}${a.bidon ? ' <span class="an-flag bloquant">bidon</span>' : ''}</td>
+      <td>${esc(anCat(a))}</td><td>${esc(a.departement || '-')}</td><td>${anStatut(a.statut)}</td>
+      <td>${anAuteur(a)}</td><td>${esc(anFmt(a.publiee_le))}</td>
+      <td>${a.score_confiance == null ? '-' : esc(Number(a.score_confiance).toFixed(2))}</td><td>${anFlags(a)}</td></tr>`).join('')
+      : '<tr><td colspan="8" class="table-empty">Aucune annonce.</td></tr>';
+  }
+
+  // ── 2. À traiter ────────────────────────────────────────────
+  anById('an-traiter-reload').addEventListener('click', anLoadTraiter);
+  async function anLoadTraiter() {
+    const box = anById('an-traiter-list');
+    box.innerHTML = '<div class="table-loading">Chargement…</div>';
+    const { data, error } = await sb.from('petites_annonces')
+      .select('*,membres(prenom,nom,email,statut)')
+      .in('statut', AN_ATTENTE.concat(['recue','en_analyse'])).order('created_at', { ascending: true }).limit(200);
+    if (error) { box.innerHTML = `<div class="table-empty">Erreur : ${esc(error.message)}</div>`; return; }
+    const il15 = Date.now() - 15 * 60000;
+    const rows = (data || []).filter(a => !['recue','en_analyse'].includes(a.statut) || new Date(a.created_at).getTime() < il15);
+    anById('an-traiter-count').textContent = `${rows.length} annonce(s) à traiter`;
+    if (!rows.length) { box.innerHTML = '<div class="table-empty">Rien à traiter. 🎉</div>'; anBadge(); return; }
+    const ids = rows.map(a => a.id);
+    const emails = [...new Set(rows.filter(a => !a.membres && a.expediteur_email).map(a => a.expediteur_email.toLowerCase()))];
+    const [pcs, mbs] = await Promise.all([
+      sb.from('annonces_pieces').select('*').in('annonce_id', ids),
+      emails.length ? sb.from('membres').select('email,statut').in('email', emails) : Promise.resolve({ data: [] }),
+    ]);
+    const piecesBy = {}; (pcs.data || []).forEach(p => (piecesBy[p.annonce_id] = piecesBy[p.annonce_id] || []).push(p));
+    const statutBy = {}; (mbs.data || []).forEach(m => { statutBy[m.email.toLowerCase()] = m.statut; });
+    box.innerHTML = rows.map(a => anCarte(a, piecesBy[a.id] || [], statutBy)).join('');
+    anBadge();
+  }
+  function anCompte(a, statutBy) {
+    const st = a.membres ? a.membres.statut : (a.expediteur_email ? statutBy[a.expediteur_email.toLowerCase()] : null);
+    if (!a.membres && !st) return '<strong style="color:#b91c1c">Aucun compte pour cette adresse</strong>';
+    if (st === 'actif') return '<span style="color:#2d7a1a;font-weight:700">Compte actif</span>';
+    if (st === 'en_attente') return '<strong style="color:#b06c00">Compte en attente de validation</strong> · <a href="#" data-an-go="en-attente" style="color:var(--blue);font-weight:700">ouvrir « En attente »</a>';
+    if (st === 'suspendu') return '<strong style="color:#b91c1c">Compte suspendu</strong>';
+    return esc(st || '-');
+  }
+  function anCarte(a, pieces, statutBy) {
+    const champs = [['Sens', a.sens], ['Catégorie', AN_CATS[a.categorie] || a.categorie], ['Ville', a.ville], ['Code postal', a.code_postal], ['Département', a.departement], ['Spécialité', a.specialite],
+      ['Début', a.date_debut], ['Fin', a.date_fin], ['Prix', a.prix != null ? a.prix + ' ' + (a.prix_unite || '') : null], ['Téléphone affiché', a.telephone_affiche], ['Source', a.source], ['Reformulée', a.reformule ? 'oui' : 'non'], ['Confiance', a.score_confiance == null ? null : Number(a.score_confiance).toFixed(2)]]
+      .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v == null || v === '' ? '-' : esc(v)}</dd>`).join('');
+    return `<div class="an-card" data-an-id="${esc(a.id)}">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h4>${esc(a.titre || '(sans titre)')}</h4>${anStatut(a.statut)} <span class="main-sub">reçue le ${esc(anFmt(a.created_at))}${a.echeance_attente ? ' · échéance ' + esc(anFmt(a.echeance_attente)) : ''}</span></div><div style="text-align:right">${anAuteur(a)}<div>${anCompte(a, statutBy)}</div></div></div>
+      ${a.drapeaux && a.drapeaux.length ? `<div style="margin-top:10px">${anFlags(a)}${(a.drapeaux || []).map(f => f && f.motif ? `<div class="main-sub" style="margin:2px 0">• <b>${esc(f.code)}</b> (${esc(f.gravite)}) : ${esc(f.motif)}</div>` : '').join('')}</div>` : ''}
+      <div class="an-cols">
+        <div class="an-box"><h5>Texte d'origine</h5><pre class="an-pre">${a.texte_origine ? esc(a.texte_origine) : '(effacé ou absent)'}</pre></div>
+        <div class="an-box"><h5>Fiche IA (modifiable avant publication)</h5>
+          <input class="an-in" data-f="titre" maxlength="90" value="${esc(a.titre || '')}" placeholder="Titre">
+          <textarea class="an-in" data-f="resume" rows="5" maxlength="600" placeholder="Résumé">${esc(a.resume || '')}</textarea>
+          <dl class="an-meta">${champs}</dl></div>
+      </div>
+      ${pieces.length ? `<div style="margin-top:10px" class="an-box"><h5>Pièces jointes</h5>${pieces.map(p => `<button type="button" class="btn-action" data-an-piece="${esc(p.chemin)}">${p.type === 'pdf' ? '📄' : '🖼️'} ${esc(p.nom)}</button> `).join('')}</div>` : ''}
+      <div class="an-actions">
+        <button type="button" class="btn-primary-sm" data-an-act="publier">Publier</button>
+        <button type="button" class="btn-action" data-an-act="refuser">Refuser…</button>
+        <button type="button" class="btn-action" data-an-act="supprimer" style="color:#b91c1c">Supprimer</button>
+      </div></div>`;
+  }
+  anById('an-traiter-list').addEventListener('click', async ev => {
+    const go = ev.target.closest('[data-an-go]');
+    if (go) { ev.preventDefault(); window.showSection(go.dataset.anGo); return; }
+    const pc = ev.target.closest('[data-an-piece]');
+    if (pc) {
+      const { data, error } = await sb.storage.from('annonces').createSignedUrl(pc.dataset.anPiece, 600);
+      if (error || !data) { toast('Lien impossible : ' + (error ? error.message : ''), 'error'); return; }
+      window.open(data.signedUrl, '_blank', 'noopener');
+      return;
+    }
+    const b = ev.target.closest('[data-an-act]'); if (!b) return;
+    const card = b.closest('[data-an-id]'), id = card.dataset.anId, action = b.dataset.anAct;
+    const body = { annonce_id: id, action };
+    if (action === 'publier') {
+      body.titre = card.querySelector('[data-f="titre"]').value.trim();
+      body.resume = card.querySelector('[data-f="resume"]').value.trim();
+      if (!body.titre) { toast('Le titre est obligatoire pour publier.', 'error'); return; }
+      if (!confirm('Publier cette annonce ?')) return;
+    } else if (action === 'refuser') {
+      const motif = (prompt('Motif du refus (obligatoire, il sera envoyé à l\'auteur) :') || '').trim();
+      if (!motif) { toast('Le motif est obligatoire.', 'error'); return; }
+      body.motif = motif;
+    } else if (action === 'supprimer') {
+      if (!confirm('Supprimer définitivement cette annonce ?')) return;
+    }
+    b.disabled = true;
+    const r = await anPost('/.netlify/functions/annonces-moderer', body);
+    b.disabled = false;
+    if (!r.ok || r.data.ok === false) { toast('Erreur : ' + (r.data.error || r.data.message || r.status), 'error'); return; }
+    toast((r.data.message || 'Fait') + ' ✓', 'success');
+    anLoadTraiter();
+  });
+
+  // ── 3. Signalées « bidon » ──────────────────────────────────
+  async function anLoadBidon() {
+    const box = anById('an-bidon-list');
+    box.innerHTML = '<div class="table-loading">Chargement…</div>';
+    const [sg, bd] = await Promise.all([
+      sb.from('annonces_signalements').select('annonce_id,motif,created_at').order('created_at', { ascending: false }).limit(500),
+      sb.from('petites_annonces').select('id').eq('bidon', true).limit(500),
+    ]);
+    if (sg.error || bd.error) { box.innerHTML = `<div class="table-empty">Erreur : ${esc((sg.error || bd.error).message)}</div>`; return; }
+    const sigBy = {}; (sg.data || []).forEach(s => (sigBy[s.annonce_id] = sigBy[s.annonce_id] || []).push(s));
+    const ids = [...new Set(Object.keys(sigBy).concat((bd.data || []).map(x => x.id)))];
+    if (!ids.length) { box.innerHTML = '<div class="table-empty">Aucune annonce signalée ni marquée « bidon ».</div>'; return; }
+    const { data, error } = await sb.from('petites_annonces').select('id,titre,statut,bidon,raison_refus,membre_id,expediteur_email,created_at,membres(prenom,nom,email)').in('id', ids);
+    if (error) { box.innerHTML = `<div class="table-empty">Erreur : ${esc(error.message)}</div>`; return; }
+    const parAuteur = {}; (data || []).forEach(a => { if (a.membre_id) { parAuteur[a.membre_id] = parAuteur[a.membre_id] || { sig: 0, bid: 0 }; parAuteur[a.membre_id].sig += (sigBy[a.id] || []).length; if (a.bidon) parAuteur[a.membre_id].bid++; } });
+    box.innerHTML = (data || []).map(a => {
+      const c = a.membre_id ? parAuteur[a.membre_id] : null, sigs = sigBy[a.id] || [];
+      return `<div class="an-card" data-an-id="${esc(a.id)}">
+        <h4>${esc(a.titre || '(sans titre)')} ${a.bidon ? '<span class="an-flag bloquant">bidon</span>' : ''}</h4>
+        ${anStatut(a.statut)} <span class="main-sub">${anAuteur(a)}</span>
+        ${c ? `<div class="main-sub">Cet auteur : ${c.bid} annonce(s) « bidon », ${c.sig} signalement(s) au total.</div>` : ''}
+        ${sigs.length ? `<div style="margin-top:8px">${sigs.map(s => `<div class="main-sub" style="margin:2px 0">• ${esc(anFmt(s.created_at))} : ${esc(s.motif || '(sans motif)')}</div>`).join('')}</div>` : ''}
+        <div class="an-actions"><button type="button" class="btn-action" data-an-bidon="${a.bidon ? '0' : '1'}" ${a.bidon ? '' : 'style="color:#b91c1c"'}>${a.bidon ? 'Démarquer' : 'Marquer bidon'}</button></div></div>`;
+    }).join('');
+  }
+  anById('an-bidon-list').addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-an-bidon]'); if (!b) return;
+    const id = b.closest('[data-an-id]').dataset.anId, bidon = b.dataset.anBidon === '1';
+    let motif = null;
+    if (bidon) { motif = (prompt('Motif (facultatif, gardé dans le journal) :') || '').trim() || null; if (!confirm('Marquer cette annonce comme « bidon » ? Elle sera retirée de la publication.')) return; }
+    const { error } = await sb.rpc('annonce_marquer_bidon', { p_id: id, p_bidon: bidon, p_motif: motif });
+    if (error) { toast('Erreur : ' + error.message, 'error'); return; }
+    toast(bidon ? 'Marquée « bidon » ✓' : 'Marque retirée ✓', 'success');
+    anLoadBidon(); anBadge();
+  });
+
+  // ── 4. Newsletters ──────────────────────────────────────────
+  async function anLoadNl() {
+    const { data, error } = await sb.from('annonces_newsletters').select('*').order('periode_fin', { ascending: false }).limit(52);
+    const tb = anById('an-tbody-nl');
+    if (error) { tb.innerHTML = `<tr><td colspan="5" class="table-empty">Erreur : ${esc(error.message)}</td></tr>`; return; }
+    tb.innerHTML = (data || []).length ? data.map(n => `<tr><td>${esc(anFmt(n.periode_debut))} → ${esc(anFmt(n.periode_fin))}</td><td>${esc(n.nb_annonces)}</td>
+      <td><span class="an-st ${n.statut === 'envoyee' ? 'publiee' : n.statut === 'erreur' ? 'refusee' : ''}">${esc(n.statut)}</span></td><td>${esc(n.raison || '-')}</td><td class="td-rpps">${esc(n.brevo_campagne_id || '-')}</td></tr>`).join('')
+      : '<tr><td colspan="5" class="table-empty">Aucun envoi pour le moment.</td></tr>';
+  }
+  anById('an-nl-send').addEventListener('click', async () => {
+    if (!isSuperAdmin) return;
+    if (!confirm('Envoyer maintenant la lettre des annonces à tous les membres de la liste ? (aucun envoi s\'il n\'y a pas de nouvelle annonce depuis le dernier envoi)')) return;
+    const r = await anPost('/.netlify/functions/annonces-newsletter-background', { force: true });
+    if (r.status === 202 || r.ok) toast('Envoi lancé : rechargez dans une minute pour voir le résultat.', 'success');
+    else toast('Erreur : ' + (r.data.error || r.status), 'error');
+  });
+
+  // ── 5. Diffusions ───────────────────────────────────────────
+  async function anLoadDiff() {
+    const box = anById('an-diff-list');
+    const { data, error } = await sb.from('annonces_diffusions').select('*').order('created_at', { ascending: false }).limit(60);
+    if (error) { box.innerHTML = `<div class="table-empty">Erreur : ${esc(error.message)}</div>`; return; }
+    if (!(data || []).length) { box.innerHTML = '<div class="table-empty">Aucune diffusion. Elles apparaissent le vendredi pour les annonces dont l\'auteur a coché l\'option.</div>'; return; }
+    box.innerHTML = data.map(d => `<div class="an-card" data-an-diff="${esc(d.id)}">
+      <h4>${d.canal === 'whatsapp' ? 'WhatsApp' : 'Facebook'} · ${esc(anFmt(d.created_at))}</h4>
+      <span class="an-st ${d.statut === 'envoyee' || d.statut === 'manuelle' ? 'publiee' : d.statut === 'erreur' ? 'refusee' : 'en_moderation'}">${esc(d.statut)}</span>
+      <span class="main-sub">mode ${esc(d.mode)} · ${(d.annonce_ids || []).length} annonce(s)</span>
+      ${d.erreur ? `<div class="main-sub" style="color:#b91c1c">Erreur : ${esc(d.erreur)}</div>` : ''}
+      ${d.url_externe ? `<div class="main-sub">Publié : ${esc(d.url_externe)}</div>` : ''}
+      <textarea class="an-in" readonly rows="7" style="margin-top:10px">${esc(d.texte || '')}</textarea>
+      <div class="an-actions" style="margin-top:0">
+        <button type="button" class="btn-action" data-an-copy>Copier</button>
+        ${d.canal === 'whatsapp' ? `<a class="btn-action" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(d.texte || '')}">Ouvrir dans WhatsApp</a>` : ''}
+        ${d.statut === 'a_faire' || d.statut === 'erreur' ? '<button type="button" class="btn-primary-sm" data-an-faite>Marquer comme publiée</button>' : ''}
+      </div></div>`).join('');
+  }
+  anById('an-diff-list').addEventListener('click', async ev => {
+    const card = ev.target.closest('[data-an-diff]'); if (!card) return;
+    if (ev.target.closest('[data-an-copy]')) {
+      const t = card.querySelector('textarea'); t.select();
+      try { await navigator.clipboard.writeText(t.value); toast('Copié ✓', 'success'); } catch { document.execCommand('copy'); toast('Copié ✓', 'success'); }
+    } else if (ev.target.closest('[data-an-faite]')) {
+      const r = await anPost('/.netlify/functions/annonces-moderer', { action: 'diffusion_faite', diffusion_id: card.dataset.anDiff });
+      if (!r.ok || r.data.ok === false) { toast('Erreur : ' + (r.data.error || r.status), 'error'); return; }
+      toast('Marquée comme publiée ✓', 'success'); anLoadDiff();
+    }
+  });
+
+  // ── 6. Paramètres ───────────────────────────────────────────
+  let anParam = {};
+  async function anLoadParam() {
+    const { data, error } = await sb.from('annonces_parametres').select('cle,valeur');
+    if (error) { anById('an-p-msg').textContent = 'Erreur : ' + error.message; return; }
+    anParam = {}; (data || []).forEach(r => { anParam[r.cle] = r.valeur; });
+    anById('an-p-regions').value = (Array.isArray(anParam.regions_actives) ? anParam.regions_actives : ['IDF']).join(', ');
+    anById('an-p-seuil').value = anParam.seuil_confiance != null ? Number(anParam.seuil_confiance) : 0.8;
+    anById('an-p-modjusqua').value = typeof anParam.tout_en_moderation_jusqua === 'string' ? anParam.tout_en_moderation_jusqua.slice(0, 10) : '';
+    anById('an-p-rjours').value = anParam.relance_jours != null ? Number(anParam.relance_jours) : 21;
+    anById('an-p-rmax').value = anParam.relance_max != null ? Number(anParam.relance_max) : 3;
+    const fp = anParam.fourchettes_prix && typeof anParam.fourchettes_prix === 'object' ? anParam.fourchettes_prix : {};
+    anById('an-p-prix').innerHTML = Object.keys(AN_CATS).map(k => {
+      const v = Array.isArray(fp[k]) ? fp[k] : ['', ''];
+      return `<div class="form-group"><label>${esc(AN_CATS[k])}</label><div style="display:flex;gap:6px"><input type="number" min="0" step="1" data-prix-min="${esc(k)}" value="${esc(v[0])}" placeholder="min"><input type="number" min="0" step="1" data-prix-max="${esc(k)}" value="${esc(v[1])}" placeholder="max"></div></div>`;
+    }).join('');
+    anById('an-p-msg').textContent = '';
+  }
+  anById('an-p-save').addEventListener('click', async () => {
+    const msg = anById('an-p-msg'), bad = t => { msg.style.color = '#b91c1c'; msg.textContent = t; return null; };
+    msg.style.color = '';
+    const regions = anById('an-p-regions').value.split(/[,;\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+    if (!regions.length || regions.some(r => !/^[A-Z]{2,5}$/.test(r))) return bad('Régions : sigles de 2 à 5 lettres séparés par des virgules (ex. IDF).');
+    const seuil = parseFloat(anById('an-p-seuil').value);
+    if (!(seuil >= 0 && seuil <= 1)) return bad('Le seuil de confiance doit être compris entre 0 et 1.');
+    const mod = anById('an-p-modjusqua').value;
+    if (mod && !/^\d{4}-\d{2}-\d{2}$/.test(mod)) return bad('Date de modération invalide.');
+    const rj = parseInt(anById('an-p-rjours').value, 10), rm = parseInt(anById('an-p-rmax').value, 10);
+    if (!(rj >= 1 && rj <= 365)) return bad('Relance : entre 1 et 365 jours.');
+    if (!(rm >= 1 && rm <= 20)) return bad('Nombre de relances : entre 1 et 20.');
+    const prix = {};
+    for (const k of Object.keys(AN_CATS)) {
+      const mn = anById('an-p-prix').querySelector(`[data-prix-min="${k}"]`).value, mx = anById('an-p-prix').querySelector(`[data-prix-max="${k}"]`).value;
+      if (mn === '' && mx === '') continue;
+      const a = Number(mn), b = Number(mx);
+      if (mn === '' || mx === '' || !(a >= 0) || !(b >= a)) return bad(`Fourchette invalide pour « ${AN_CATS[k]} » (min ≤ max, nombres positifs).`);
+      prix[k] = [a, b];
+    }
+    const now = new Date().toISOString();
+    const rows = [
+      { cle: 'regions_actives', valeur: regions }, { cle: 'seuil_confiance', valeur: seuil },
+      { cle: 'tout_en_moderation_jusqua', valeur: mod || '1970-01-01' }, { cle: 'fourchettes_prix', valeur: prix },
+      { cle: 'relance_jours', valeur: rj }, { cle: 'relance_max', valeur: rm },
+    ].map(r => ({ ...r, updated_at: now }));
+    const { error } = await sb.from('annonces_parametres').upsert(rows, { onConflict: 'cle' });
+    if (error) return bad('Erreur : ' + error.message);
+    toast('Paramètres enregistrés ✓', 'success'); msg.textContent = 'Enregistré.';
+  });
+  anById('an-p-ingest').addEventListener('click', async () => {
+    if (!isSuperAdmin) return;
+    const r = await anPost('/.netlify/functions/annonces-ingest-background', {});
+    if (r.status === 202 || r.ok) toast('Relève lancée : actualisez « À traiter » dans une minute.', 'success');
+    else toast('Erreur : ' + (r.data.error || r.status), 'error');
+  });
+
+  // ── Reprise des anciens adhérents ───────────────────────────
+  let rpPrevu = null; // signature du fichier ayant fait l'objet d'un aperçu réussi
+  const rpMsg = (t, err) => { const m = anById('rp-msg'); m.style.color = err ? '#b91c1c' : ''; m.textContent = t; };
+  const rpSig = (f, txt) => { let h = 0; for (let i = 0; i < txt.length; i++) h = (h * 31 + txt.charCodeAt(i)) | 0; return f.name + '|' + f.size + '|' + f.lastModified + '|' + txt.length + '|' + h; };
+  const RP_LIB = { lignes:'Lignes lues', valides:'Lignes valides', doublons:'Doublons dans le fichier', invalides:'Adresses ou lignes invalides', deja_inscrits:'Déjà inscrits sur le nouveau site', rpps_en_double:'RPPS en double', crees:'Fiches créées', mises_a_jour:'Fiches mises à jour', ignorees:'Lignes ignorées' };
+
+  async function rpLoad() {
+    if (!isSuperAdmin) return;
+    const { data, error } = await sb.rpc('reprise_tableau_bord');
+    if (error || !data) { anById('rp-kpis').innerHTML = `<div class="table-empty">Erreur : ${esc(error ? error.message : 'aucune donnée')}</div>`; return; }
+    const d = data, p = d.parametres || {};
+    const kp = [['Fiches', d.fiches], ['À envoyer', d.a_envoyer], ['Envoyées', d.envoyees], ['Cliquées', d.cliquees], ['Comptes activés', d.activees], ['Rebonds', d.rebonds], ['Désinscrits', d.desinscrits]];
+    anById('rp-kpis').innerHTML = kp.map(([k, v]) => `<div class="an-kpi"><b>${esc(Number(v || 0).toLocaleString('fr-FR'))}</b><span>${esc(k)}</span></div>`).join('');
+    const bar = (lib, n, tot) => { const pc = tot > 0 ? Math.min(100, Math.round(n * 100 / tot)) : 0; return `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:.82rem"><span>${esc(lib)}</span><b>${esc(n || 0)} / ${esc(tot || 0)} (${pc} %)</b></div><div class="an-bar"><i style="width:${pc}%"></i></div></div>`; };
+    anById('rp-bars').innerHTML = bar('Envoyées sur fiches', d.envoyees, d.fiches) + bar('Cliquées sur envoyées', d.cliquees, d.envoyees) + bar('Comptes activés sur fiches', d.activees, d.fiches);
+    anById('rp-actif').checked = p.actif === true || p.actif === 'true';
+    anById('rp-parjour').value = p.par_jour != null ? Number(p.par_jour) : 250;
+  }
+  anById('rp-refresh').addEventListener('click', rpLoad);
+  anById('rp-save').addEventListener('click', async () => {
+    if (!isSuperAdmin) return;
+    const n = parseInt(anById('rp-parjour').value, 10);
+    if (!(n >= 1 && n <= 2000)) { rpMsg('« Par jour » doit être compris entre 1 et 2000.', true); return; }
+    const actif = anById('rp-actif').checked;
+    if (actif && !confirm('Activer la campagne ? Les envois partiront automatiquement chaque jour, par vagues de ' + n + '.')) return;
+    const r1 = await sb.rpc('reprise_set_parametre', { p_cle: 'actif', p_valeur: actif });
+    const r2 = await sb.rpc('reprise_set_parametre', { p_cle: 'par_jour', p_valeur: n });
+    if (r1.error || r2.error) { rpMsg('Erreur : ' + (r1.error || r2.error).message, true); return; }
+    rpMsg('Paramètres enregistrés.'); toast('Campagne mise à jour ✓', 'success'); rpLoad();
+  });
+  anById('rp-send').addEventListener('click', async () => {
+    if (!isSuperAdmin || !confirm('Envoyer un lot maintenant (selon la limite « par jour » et la pause en cas de rebonds) ?')) return;
+    const r = await anPost('/.netlify/functions/reprise-envoyer-background', {});
+    if (r.status === 202 || r.ok) { rpMsg('Lot lancé : actualisez dans une minute.'); toast('Lot lancé ✓', 'success'); } else rpMsg('Erreur : ' + (r.data.error || r.status), true);
+  });
+  anById('rp-test').addEventListener('click', async () => {
+    if (!isSuperAdmin) return;
+    const list = anById('rp-test-emails').value.split(/[,;\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+    if (!list.length || list.length > 10) { rpMsg('Indiquez entre 1 et 10 adresses.', true); return; }
+    if (list.some(e => !/^[^\s@<>()]+@[^\s@<>()]+\.[^\s@<>()]{2,}$/.test(e))) { rpMsg('Une adresse est invalide.', true); return; }
+    const r = await anPost('/.netlify/functions/reprise-envoyer-background', { test: list });
+    if (r.status === 202 || r.ok) { rpMsg('Test lancé vers ' + list.length + ' adresse(s).'); toast('Test lancé ✓', 'success'); } else rpMsg('Erreur : ' + (r.data.error || r.status), true);
+  });
+
+  async function rpLire() {
+    const f = anById('rp-file').files[0];
+    if (!f) { rpMsg('Choisissez d\'abord un fichier CSV.', true); return null; }
+    if (f.size > 4 * 1024 * 1024) { rpMsg('Fichier trop volumineux (4 Mo maximum).', true); return null; }
+    const txt = await new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result || '')); fr.onerror = () => ko(fr.error); fr.readAsText(f, 'utf-8'); });
+    return { f, txt, sig: rpSig(f, txt) };
+  }
+  function rpRapport(out, titre) {
+    const r = out.resume || {}, an = Array.isArray(out.anomalies) ? out.anomalies : [];
+    const lignes = Object.keys(r).map(k => `<tr><td>${esc(RP_LIB[k] || k)}</td><td style="text-align:right"><b>${esc(typeof r[k] === 'object' ? JSON.stringify(r[k]) : r[k])}</b></td></tr>`).join('');
+    anById('rp-report').innerHTML = `<h4 style="margin:0 0 8px">${esc(titre)}</h4>
+      <div class="table-wrap"><table><tbody>${lignes || '<tr><td>Aucune donnée</td></tr>'}</tbody></table></div>
+      ${an.length ? `<h4 style="margin:14px 0 6px">Anomalies (${an.length > 50 ? '50 premières sur ' + an.length : an.length})</h4><div class="table-wrap"><table><thead><tr><th>Ligne</th><th>Problème</th></tr></thead><tbody>${an.slice(0, 50).map(x => `<tr><td>${esc(x.ligne)}</td><td>${esc(x.probleme)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="main-sub" style="margin-top:10px">Aucune anomalie.</div>'}`;
+  }
+  anById('rp-file').addEventListener('change', () => { rpPrevu = null; anById('rp-import').disabled = true; anById('rp-report').innerHTML = ''; });
+  anById('rp-preview').addEventListener('click', async () => {
+    if (!isSuperAdmin) return;
+    const l = await rpLire(); if (!l) return;
+    rpMsg('Analyse en cours…');
+    const r = await anPost('/.netlify/functions/reprise-import', { csv: l.txt, mode: 'apercu', lot: anById('rp-lot').value.trim() });
+    if (!r.ok || r.data.error) { rpMsg('Erreur : ' + (r.data.error || r.status), true); rpPrevu = null; anById('rp-import').disabled = true; return; }
+    rpMsg(''); rpRapport(r.data, 'Aperçu (rien n\'a été écrit)');
+    rpPrevu = l.sig; anById('rp-import').disabled = false;
+  });
+  anById('rp-import').addEventListener('click', async () => {
+    if (!isSuperAdmin) return;
+    const l = await rpLire(); if (!l) return;
+    if (!rpPrevu || rpPrevu !== l.sig) { rpMsg('Faites d\'abord un aperçu sur ce même fichier.', true); anById('rp-import').disabled = true; return; }
+    const lot = anById('rp-lot').value.trim();
+    if (!lot) { rpMsg('Donnez un nom au lot avant d\'importer.', true); return; }
+    if (!confirm('Importer ce fichier ? Les fiches seront créées (statut actif) sans envoyer aucun e-mail. Cette opération n\'est pas réversible depuis cette page.')) return;
+    anById('rp-import').disabled = true; rpMsg('Import en cours…');
+    const r = await anPost('/.netlify/functions/reprise-import', { csv: l.txt, mode: 'importer', lot });
+    if (!r.ok || r.data.error) { rpMsg('Erreur : ' + (r.data.error || r.status), true); return; }
+    rpMsg(''); rpRapport(r.data, 'Import terminé'); rpPrevu = null; toast('Import terminé ✓', 'success'); rpLoad();
+  });
+
+  // Branchement dans la navigation existante
+  const anShowSectionOrig = window.showSection;
+  window.showSection = function(id) {
+    const r = anShowSectionOrig(id);
+    if (id === 'annonces-admin') { anTab('traiter'); }
+    if (id === 'reprise-admin') { rpLoad(); }
+    return r;
+  };
+  sb.auth.getSession().then(({ data: { session } }) => { if (session) { anBadge(); setInterval(anBadge, 120000); } });
 
 })();
 </script>

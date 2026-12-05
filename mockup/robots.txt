@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://generations-medecins.fr/sitemap-annonces.xml

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Bienvenue - Générations Médecins</title>
+  <link rel="stylesheet" href="fonts/inter.css">
+  <link rel="icon" type="image/jpeg" href="logoGM.jpeg">
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/supabase-2.119.1.min.js"></script>
+  <style>
+    .wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--surface); padding: 24px; }
+    .card { width: 100%; max-width: 520px; background: white; border-radius: 20px; border: 1.5px solid var(--line); padding: 40px; box-shadow: 0 8px 40px rgba(50,106,162,0.1); }
+    .logo-row { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+    .logo-badge { width: 36px; height: 36px; border-radius: 9px; overflow: hidden; }
+    .logo-badge img { width: 100%; height: 100%; object-fit: cover; }
+    .logo-txt { font-size: 13px; font-weight: 800; color: var(--blue-dark); line-height: 1.2; }
+    .card h1 { font-size: 1.5rem; font-weight: 900; color: var(--blue-dark); margin: 0 0 6px; }
+    .card h2 { font-size: 1.05rem; font-weight: 800; color: var(--ink); margin: 0 0 6px; }
+    .sub { font-size: 0.88rem; color: var(--muted); margin: 0 0 22px; line-height: 1.55; }
+    .etape { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--blue); background: rgba(42,109,184,.08); border-radius: 999px; padding: 4px 10px; margin-bottom: 12px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
+    .form-group input[type=text], .form-group input[type=password], .form-group input[type=email] {
+      width: 100%; padding: 11px 14px; border: 1.5px solid var(--line); border-radius: 10px; font-family: inherit; font-size: 0.9rem; color: var(--ink); box-sizing: border-box; }
+    .form-group input:focus { outline: none; border-color: var(--blue); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .hint { font-size: .76rem; color: var(--muted); margin-top: 4px; }
+    .check { display: flex; gap: 10px; align-items: flex-start; font-size: .84rem; line-height: 1.5; color: var(--ink); margin: 12px 0; }
+    .check input { margin-top: 3px; flex: none; }
+    .check a { color: var(--blue); font-weight: 700; }
+    .btn-submit { width: 100%; padding: 13px; background: var(--grad); color: white; border: none; border-radius: 11px; font-family: inherit; font-size: 1rem; font-weight: 800; cursor: pointer; margin-top: 8px; }
+    .btn-submit:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-lien { background: none; border: none; color: var(--blue); font-family: inherit; font-weight: 700; font-size: .88rem; cursor: pointer; margin-top: 14px; padding: 0; width: 100%; text-align: center; }
+    .alert { padding: 11px 14px; border-radius: 9px; font-size: 0.82rem; margin-bottom: 14px; display: none; }
+    .alert.show { display: block; }
+    .alert-error { background: rgba(220,38,38,0.08); color: #b91c1c; border: 1px solid rgba(220,38,38,0.2); }
+    .alert-ok { background: rgba(45,122,26,.08); color: #2d7a1a; border: 1px solid rgba(45,122,26,.2); }
+    .apercu { background: #fff7e0; border-radius: 10px; padding: 10px 14px; font-size: .82rem; color: #7a5b00; margin-bottom: 18px; font-weight: 700; }
+    .etape-bloc { display: none; }
+    .etape-bloc.visible { display: block; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="logo-row">
+      <div class="logo-badge"><img src="logoGM.jpeg" alt="GM"></div>
+      <span class="logo-txt">Générations<br>Médecins IDF</span>
+    </div>
+
+    <div id="apercu" class="apercu" style="display:none">Prévisualisation : aucune session n'est ouverte, rien n'est enregistré.</div>
+
+    <!-- Chargement -->
+    <div id="b-chargement" class="etape-bloc visible"><p class="sub">Un instant…</p></div>
+
+    <!-- Pas de session -->
+    <div id="b-sans-session" class="etape-bloc">
+      <h1>Votre lien n'est plus actif</h1>
+      <p class="sub">Aucune session n'est ouverte. Utilisez le lien reçu par e-mail, ou saisissez votre adresse : si un dossier existe, nous vous envoyons un nouveau lien.</p>
+      <div id="ns-ok" class="alert alert-ok"></div>
+      <div class="form-group"><label for="ns-email">Votre adresse e-mail</label><input type="email" id="ns-email" autocomplete="email" placeholder="vous@exemple.fr"></div>
+      <button class="btn-submit" id="ns-envoyer" type="button">Recevoir un nouveau lien</button>
+      <button class="btn-lien" type="button" onclick="location.href='connexion.html'">J'ai déjà un mot de passe : me connecter</button>
+    </div>
+
+    <!-- Étape 1 -->
+    <div id="b-etape1" class="etape-bloc">
+      <span class="etape">Étape 1/2 · Votre accès</span>
+      <h1>Bienvenue chez Générations Médecins</h1>
+      <p class="sub">Choisissez un mot de passe (12 caractères minimum). Vous pourrez aussi vous connecter par un lien envoyé par e-mail, sans mot de passe.</p>
+      <div id="e1-err" class="alert alert-error"></div>
+      <form id="form-mdp" novalidate>
+        <div class="form-group"><label for="mdp">Mot de passe</label><input type="password" id="mdp" autocomplete="new-password" minlength="12"><div class="hint">12 caractères minimum.</div></div>
+        <div class="form-group"><label for="mdp2">Confirmez le mot de passe</label><input type="password" id="mdp2" autocomplete="new-password"></div>
+        <button type="submit" class="btn-submit" id="e1-valider">Continuer</button>
+      </form>
+      <button class="btn-lien" id="e1-sans" type="button">Rester sans mot de passe (connexion par lien e-mail)</button>
+    </div>
+
+    <!-- Étape 2 -->
+    <div id="b-etape2" class="etape-bloc">
+      <span class="etape">Étape 2/2 · Votre fiche</span>
+      <h1>Vérifiez vos informations</h1>
+      <p class="sub">Vérifiez les informations que nous avons reprises et complétez-les : numéro RPPS, spécialité, code postal d'exercice.</p>
+      <div id="e2-err" class="alert alert-error"></div>
+      <form id="form-fiche" novalidate>
+        <div class="form-row">
+          <div class="form-group"><label for="f-prenom">Prénom</label><input type="text" id="f-prenom" autocomplete="given-name"></div>
+          <div class="form-group"><label for="f-nom">Nom</label><input type="text" id="f-nom" autocomplete="family-name"></div>
+        </div>
+        <div class="form-group"><label for="f-rpps">Numéro RPPS</label><input type="text" id="f-rpps" inputmode="numeric" maxlength="14" placeholder="11 chiffres"><div class="hint">Le numéro RPPS figure sur votre carte CPS ou dans l'Annuaire Santé. Il permet au bureau de vérifier votre statut de médecin.</div></div>
+        <div class="form-row">
+          <div class="form-group"><label for="f-specialite">Spécialité</label><input type="text" id="f-specialite"></div>
+          <div class="form-group"><label for="f-cp">Code postal d'exercice</label><input type="text" id="f-cp" inputmode="numeric" maxlength="5" autocomplete="postal-code"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="f-cgu"><span>J'ai lu et j'accepte les <a href="cgu.html" target="_blank" rel="noopener">conditions générales d'utilisation</a> et la <a href="politique-confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.</span></label>
+        <label class="check"><input type="checkbox" id="f-news" checked><span>Je souhaite recevoir la lettre hebdomadaire des petites annonces.</span></label>
+        <button type="submit" class="btn-submit" id="e2-valider">Accéder à mon espace</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const SUPABASE_URL  = 'https://faegpfkhlkkwmtaichin.supabase.co';
+  const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZhZWdwZmtobGtrd210YWljaGluIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwOTEyODQsImV4cCI6MjA5NTY2NzI4NH0.pHJjb5RIuhRPRi1shnKvScnpLk5Wd8wOiDrmG2143xo';
+  const CGU_VERSION = '2026-12';
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+  const $ = id => document.getElementById(id);
+  const test = new URLSearchParams(location.search).get('test') === '1';
+
+  function montrer(id) {
+    document.querySelectorAll('.etape-bloc').forEach(b => b.classList.remove('visible'));
+    $(id).classList.add('visible');
+    window.scrollTo(0, 0);
+  }
+  function erreur(id, msg) { const a = $(id); a.textContent = msg; a.classList.add('show'); }
+  function effacer(id) { $(id).classList.remove('show'); }
+
+  let session = null;
+
+  // ── Aperçu (?test=1) : les deux étapes, sans session ni enregistrement ──────
+  if (test) {
+    $('apercu').style.display = 'block';
+    montrer('b-etape1');
+    $('form-mdp').addEventListener('submit', e => { e.preventDefault(); montrer('b-etape2'); });
+    $('e1-sans').addEventListener('click', () => montrer('b-etape2'));
+    $('form-fiche').addEventListener('submit', e => { e.preventDefault(); erreur('e2-err', 'Prévisualisation : rien n\'est enregistré.'); });
+    return;
+  }
+
+  // ── Étape 1 : mot de passe ──────────────────────────────────────────────────
+  $('form-mdp').addEventListener('submit', async e => {
+    e.preventDefault(); effacer('e1-err');
+    const a = $('mdp').value, b = $('mdp2').value;
+    if (a.length < 12) return erreur('e1-err', 'Le mot de passe doit contenir au moins 12 caractères.');
+    if (a !== b) return erreur('e1-err', 'Les deux mots de passe ne correspondent pas.');
+    const btn = $('e1-valider'); btn.disabled = true;
+    const { error } = await sb.auth.updateUser({ password: a });
+    if (error) { btn.disabled = false; return erreur('e1-err', 'Impossible d\'enregistrer le mot de passe : ' + error.message); }
+    await chargerFiche(); montrer('b-etape2');
+  });
+  $('e1-sans').addEventListener('click', async () => { await chargerFiche(); montrer('b-etape2'); });
+
+  // ── Étape 2 : fiche ─────────────────────────────────────────────────────────
+  async function chargerFiche() {
+    const { data: m } = await sb.from('membres').select('prenom, nom, rpps, specialite, code_postal').eq('user_id', session.user.id).maybeSingle();
+    if (!m) return;
+    const sans = v => (v && v !== 'À compléter') ? v : '';
+    $('f-prenom').value = sans(m.prenom); $('f-nom').value = sans(m.nom);
+    $('f-rpps').value = m.rpps || ''; $('f-specialite').value = m.specialite || ''; $('f-cp').value = m.code_postal || '';
+  }
+
+  $('form-fiche').addEventListener('submit', async e => {
+    e.preventDefault(); effacer('e2-err');
+    const prenom = $('f-prenom').value.trim(), nom = $('f-nom').value.trim();
+    const rpps = $('f-rpps').value.replace(/\D/g, ''), cp = $('f-cp').value.replace(/\D/g, ''), spe = $('f-specialite').value.trim();
+    if (!prenom || !nom) return erreur('e2-err', 'Indiquez votre prénom et votre nom.');
+    if (!/^\d{11}$/.test(rpps)) return erreur('e2-err', 'Le numéro RPPS comporte 11 chiffres.');
+    if (cp && !/^\d{5}$/.test(cp)) return erreur('e2-err', 'Le code postal comporte 5 chiffres.');
+    if (!$('f-cgu').checked) return erreur('e2-err', 'Vous devez accepter les conditions d\'utilisation.');
+    const btn = $('e2-valider'); btn.disabled = true;
+    const { error } = await sb.rpc('completer_mon_profil', { p: { prenom, nom, rpps, code_postal: cp, specialite: spe, cgu_version: CGU_VERSION } });
+    if (error) { btn.disabled = false; return erreur('e2-err', error.message); }
+    // consentement à la lettre des annonces : enregistré séparément, sans bloquer l'accès en cas d'échec
+    const consent = $('f-news').checked;
+    await sb.from('membres').update({ newsletter_consent: consent, newsletter_consent_le: consent ? new Date().toISOString() : null }).eq('user_id', session.user.id);
+    location.href = 'espace-membre.html';
+  });
+
+  // ── Pas de session : demande d'un nouveau lien ──────────────────────────────
+  $('ns-envoyer').addEventListener('click', async () => {
+    const email = $('ns-email').value.trim();
+    if (!email) return;
+    const btn = $('ns-envoyer'); btn.disabled = true;
+    try {
+      const r = await fetch('/.netlify/functions/activer-compte', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ email }) });
+      const j = await r.json().catch(() => ({}));
+      const a = $('ns-ok'); a.textContent = j.message || 'Si un dossier existe pour cette adresse, un lien vient de vous être envoyé.'; a.classList.add('show');
+    } catch { const a = $('ns-ok'); a.textContent = 'Si un dossier existe pour cette adresse, un lien vient de vous être envoyé.'; a.classList.add('show'); }
+    btn.disabled = false;
+  });
+
+  // ── Démarrage : la session vient du lien de connexion (hash de l'URL) ───────
+  (async () => {
+    const { data } = await sb.auth.getSession();
+    session = data.session;
+    if (!session) return montrer('b-sans-session');
+    if (history.replaceState) history.replaceState(null, '', location.pathname);   // retire les jetons de l'URL
+    // fiche déjà complète et CGU acceptées : rien à faire ici
+    const { data: m } = await sb.from('membres').select('profil_complet').eq('user_id', session.user.id).maybeSingle();
+    if (m && m.profil_complet === true) { location.href = 'espace-membre.html'; return; }
+    montrer('b-etape1');
+  })();
+})();
+</script>
+</body>
+</html>

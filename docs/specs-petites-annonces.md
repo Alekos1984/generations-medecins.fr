@@ -1,6 +1,6 @@
 # Spécifications — Petites annonces médicales
 
-Statut : **v1.1 à valider** · 5 décembre 2026 · Contexte technique : voir `README.md` à la racine.
+Statut : **v1.2, code livré (voir §19)** · 5 décembre 2026 · Contexte technique : voir `README.md` à la racine.
 
 ## 1. Principe
 
@@ -336,3 +336,28 @@ Messagerie interne entre membres, paiement, mise en avant payante, annonces par 
 **À me fournir** : les colonnes du fichier (au minimum e-mail ; idéalement nom, prénom, RPPS, spécialité, code postal, date d'adhésion), le nombre de lignes, la date d'anciennes cotisations éventuelles (pour décider qui est vraiment « actif »), et le fichier lui-même **par un canal privé**, pas dans le dépôt.
 
 **Risques à tester avant l'envoi massif** : comportement de Supabase quand on crée un compte par l'API avec adresse déjà confirmée ; fiches avec adresses partagées ou périmées ; personnes ayant quitté la profession ; envoi réel sur 5 à 10 adresses de test (équipe du bureau).
+
+## 19. État de la livraison (code écrit les 5-6 décembre 2026)
+
+**Livré et testé hors ligne** (44 tests automatisés : `node --test tests/annonces.test.js tests/annonces-fonctions.test.js tests/reprise.test.js` ; migrations vérifiées sur un PostgreSQL 16 réel, avec RLS) :
+migrations `066`, `067` · fonctions `annonces-*`, `repondre-annonce`, `annonce-public`, `reprise-*`, `activer-compte` · pages `annonces`, `annonce`, `mes-annonces`, `activer` · onglets admin « Annonces » et « Reprise » · CGU et politique de confidentialité · planifications `netlify.toml` · purge RGPD.
+
+**Écarts avec les specs, décidés à l'implémentation**
+- Pour un expéditeur **inconnu**, aucune IA n'est appelée à la réception : le texte est conservé 7 jours et n'est analysé qu'à la libération (moins de données envoyées aux prestataires, aucun coût pour du spam).
+- Les liens des e-mails (relance, activation, désinscription) ouvrent une **page de confirmation** ; seule la confirmation (POST) agit. Sinon les antivirus de messagerie consommeraient le lien ou retireraient une annonce.
+- **Pièces jointes** : par e-mail uniquement (3 photos + 1 PDF). Le formulaire du site est en texte.
+- Une annonce créée depuis le site est analysée en arrière-plan (réponse immédiate, résultat par e-mail).
+- Tout nouvel e-mail est dédoublonné par `Message-ID` ; un e-mail non authentifié (DMARC) d'un expéditeur inconnu est ignoré sans réponse, celui d'un membre actif part en modération.
+- Après modification du texte d'une annonce publiée par son auteur, un contrôle OpenAI rapide est relancé ; un drapeau renvoie l'annonce en relecture.
+- Calibrage : les deux premières semaines, **toute annonce passe en modération** (`tout_en_moderation_jusqua`, modifiable dans l'admin).
+
+**À faire pour mettre en service** (rien ne part tant que ces éléments manquent ; chaque fonction se désactive proprement) :
+1. Appliquer `066_petites_annonces_v2.sql` puis `067_reprise_adherents.sql` (Supabase, SQL Editor).
+2. Supabase → Authentication → URL Configuration : ajouter `https://generations-medecins.fr/activer.html` aux Redirect URLs.
+3. Boîte `annonce@` : créer l'alias ou la boîte ; générer le jeton OAuth Gmail avec la portée `https://www.googleapis.com/auth/gmail.modify` ; variables `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`, `ANNONCES_INBOX`.
+4. Variables Netlify : `ANTHROPIC_API_KEY`, `ANNONCES_TOKEN_SECRET`, `ACTIVATION_TOKEN_SECRET` (chaînes aléatoires de 32 caractères ou plus), `CRON_SECRET` (déjà présente), `ADMIN_EMAIL` (alertes de modération).
+5. Reprise : `REPRISE_TEXTE_VALIDE=oui` **seulement après relecture des textes** ; puis, dans l'admin (super-admin) : aperçu du fichier, import, test sur quelques adresses, activation de la campagne.
+6. Optionnel : `WHATSAPP_CANAL` (`manuel` par défaut, `zapier` + `ZAPIER_WHATSAPP_WEBHOOK`), `FACEBOOK_ENABLED`, `FACEBOOK_PAGE_ID`, `FACEBOOK_PAGE_TOKEN`.
+7. Dans Brevo : s'assurer que `NEWSLETTER_LIST_ID` est bien la liste des membres.
+
+**Limites connues** : appels réels à Gmail, Anthropic, OpenAI, Brevo et Supabase Auth non exercés (simulés) ; la fonction SQL `completer_mon_profil(jsonb)` n'est pas dans le dépôt (migrations 058/059 non versionnées), donc l'étape « fiche » de la page d'activation est à vérifier en base ; rebonds Brevo différés non remontés (pas de webhook) ; l'import du fichier est synchrone (à surveiller au-delà de quelques milliers de lignes).

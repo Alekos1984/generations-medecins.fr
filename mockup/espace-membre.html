@@ -307,12 +307,12 @@
               <div class="tile-desc">Analyse via Doctrine + synthèse, escalade SPI Avocats</div>
               <span class="tile-badge badge-member">🔒 Adhérent actif</span>
             </a>
-            <div class="tool-tile locked" id="tile-annonces">
+            <a href="annonces.html" class="tool-tile locked" id="tile-annonces">
               <div class="tile-icon">📢</div>
               <div class="tile-name">Petites annonces</div>
-              <div class="tile-desc">Remplacements, cessions, installations</div>
+              <div class="tile-desc">Cabinets, remplacements, collaborations, matériel</div>
               <span class="tile-badge badge-member">🔒 Adhérent actif</span>
-            </div>
+            </a>
             <a href="consultation.html" class="tool-tile locked" id="tile-vote">
               <div class="tile-icon">🗳️</div>
               <div class="tile-name">Consultations</div>
@@ -774,7 +774,7 @@
         rpps: document.getElementById('pc-rpps').value.replace(/\D/g, ''), est_interne: document.getElementById('pc-interne').checked,
         telephone: document.getElementById('pc-tel').value, code_postal: document.getElementById('pc-cp').value.replace(/\D/g, ''),
         specialite: document.getElementById('pc-specialite').value, secteur: document.getElementById('pc-secteur').value,
-        mode_exercice: modes, cgu_version: '2026-11',
+        mode_exercice: modes, cgu_version: '2026-12',
       } });
       if (error) { err.textContent = error.message; err.style.display = 'block'; btn.disabled = false; return; }
       window.location.reload();

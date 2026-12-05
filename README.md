@@ -59,8 +59,13 @@ Bimensuelle (1er et 15, 6 h UTC) : sélection + rédaction par OpenAI → table 
 - `mes-donnees.js` exporte les données d'un membre (y compris `petites_annonces`) : toute nouvelle table contenant des données personnelles doit y être ajoutée.
 - `mockup/politique-confidentialite.html` liste les sous-traitants (OpenAI n'y figure que pour SOS Juridique et l'éditeur de courriers) ; `mockup/cgu.html` mentionne les petites annonces « à venir ».
 
+## Tests
+
+`node --test tests/annonces.test.js tests/annonces-fonctions.test.js tests/reprise.test.js` (aucune dépendance ; les appels réseau sont simulés par `tests/_faux-supabase.js`).
+Les migrations se vérifient sur un PostgreSQL local avec des stubs `auth`/`storage` (voir l'historique de la session de décembre 2026).
+
 ## Petites annonces — état actuel
 
-Table `petites_annonces` (migration 001) + RLS + garde de modération (060). Enum `type_annonce` limité à
-`remplacement | installation | cession | association | autre`. **Aucune interface ni fonction ne l'utilise** : la tuile « Petites annonces » de
-`espace-membre.html` est verrouillée. Voir `docs/specs-petites-annonces.md`.
+Fonction **codée** (migrations 066-067, fonctions `annonces-*`, pages `annonces`/`annonce`/`mes-annonces`, onglet admin « Annonces ») ; mise en service
+conditionnée à la configuration listée dans `docs/specs-petites-annonces.md` §19. Textes des e-mails : `docs/textes-annonces.md`.
+Reprise des anciens adhérents : `reprise-*`, `activer-compte`, `activer.html`, migration 067.
