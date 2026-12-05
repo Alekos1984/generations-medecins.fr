@@ -121,7 +121,7 @@ inclure dans la newsletter et, si vous avez coché l'option, de les diffuser sur
 >
 > Ce lien est personnel et valable 60 jours.
 >
-> *Pourquoi ce message ?* Vous étiez adhérent de Jeunes Médecins Île-de-France, et vos coordonnées figurent dans le fichier `[[de Jeunes Médecins Île-de-France, devenu Générations Médecins Île-de-France]]`. Elles servent uniquement à vous donner accès à votre espace et à vous informer de la vie du syndicat. Vous pouvez vous opposer à ce traitement, demander l'accès, la rectification ou l'effacement de vos données à `[[contact@generations-medecins.fr]]`. [Politique de confidentialité] · [Se désinscrire]
+> *Pourquoi ce message ?* Vous étiez adhérent à Générations Médecins Île-de-France (anciennement Jeunes Médecins Île-de-France) : voici pourquoi vous recevez ce mail. Vos coordonnées servent uniquement à vous donner accès à votre espace et à vous informer de la vie du syndicat. Vous pouvez vous opposer à ce traitement, demander l'accès, la rectification ou l'effacement de vos données à `[[contact@generations-medecins.fr]]`. [Politique de confidentialité] · [Se désinscrire]
 >
 > À très vite sur le site !
 > Le bureau de Générations Médecins Île-de-France
