@@ -3,6 +3,14 @@
 Faits **vérifiés dans le code** (décembre 2026). À lire avant toute spécification ou développement, pour ne pas reposer des
 questions déjà tranchées. En cas de doute, le code fait foi : corriger ce fichier plutôt que le contredire.
 
+## Contexte et précisions de l'équipe
+
+- Les consignes du bureau sont **dictées à la voix** (Wispr) : des mots peuvent être déformés (ex. « session » pour « cession »). Reformuler et confirmer en cas de doute plutôt que deviner.
+- Domaine : `generations-medecins.fr` (« générations » et « médecins » avec un s).
+- La liste Brevo (`NEWSLETTER_LIST_ID`) est la liste des **membres**.
+- Les anciens adhérents de Jeunes Médecins (fichier repris) n'ont pas encore de compte sur la plateforme : reprise prévue, voir `docs/specs-petites-annonces.md` §18. Ne jamais commiter ce fichier.
+- Cession de patientèle : exclue des petites annonces.
+
 ## Stack
 
 | Couche | Réalité |

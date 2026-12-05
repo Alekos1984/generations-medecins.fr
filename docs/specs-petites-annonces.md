@@ -1,6 +1,6 @@
 # Spécifications — Petites annonces médicales
 
-Statut : **v1 à valider** · 5 décembre 2026 · Contexte technique : voir `README.md` à la racine.
+Statut : **v1.1 à valider** · 5 décembre 2026 · Contexte technique : voir `README.md` à la racine.
 
 ## 1. Principe
 
@@ -25,7 +25,9 @@ Promesse produit : **« Vous envoyez un mail, c'est publié. »**
 | IA | Extrait, reformule à la marge, signale (§6). Confiance haute → publication directe ; doute → file de modération. |
 | Annonce sans échéance | Pas de durée de vie, mais relances automatiques de l'auteur (§8). |
 | Contact entre membres | Jamais d'adresse e-mail affichée : bouton « Répondre » qui relaie via le site. |
-| Newsletter | Vendredi 14 h (Paris), automatique à 100 %, aucun envoi s'il n'y a pas de nouvelle annonce. |
+| Newsletter | Vendredi 14 h (Paris), automatique à 100 %, aucun envoi s'il n'y a pas de nouvelle annonce. Destinataires : la liste Brevo, qui est la liste des membres (§11, §18). |
+| Cession de patientèle | **Exclue** : pas de catégorie, signalée si l'IA la détecte (§6.2). |
+| Anciens adhérents (Jeunes Médecins) | À reprendre dans la plateforme avant ou avec le lancement : §18. |
 | Alertes | Alertes personnalisées par membre. |
 | Diffusion externe | Facebook et WhatsApp, case à cocher par annonce (§9). |
 | Modèle économique | Gratuit, sans option payante. |
@@ -33,28 +35,29 @@ Promesse produit : **« Vous envoyez un mail, c'est publié. »**
 | Éditeur | Le syndicat ; CGU spécifiques aux annonces et mention de l'IA (Claude, OpenAI) dans CGU et politique de confidentialité. |
 | Architecture | Existante : Netlify Functions, Supabase, Brevo. Pas de MVP : service complet. |
 
-## 3. Points à confirmer avant de coder
+## 3. Points tranchés et points restants
 
-Les défauts proposés s'appliquent si vous ne répondez pas.
+**Tranchés** : domaine `generations-medecins.fr` ; la liste Brevo = les membres (donc pas de version « teaser » de la newsletter) ; cession de patientèle exclue ; Facebook : pas de contrainte (§9) ; compte en attente de validation : défaut ci-dessous.
 
-1. **Qui reçoit la newsletter ?** Deux messages se contredisent : « tous ceux qui sont dans Brevo, même non-membres » puis « tous les membres, pas les non-membres ».
-   Comme le contenu est réservé aux adhérents, *défaut proposé* : les membres actifs reçoivent la version complète ; les autres contacts Brevo reçoivent une version « titres + flou + devenez adhérent » (ça sert la conversion). Sinon : membres uniquement.
-2. **Compte créé mais pas encore validé** (`en_attente`, en attendant la validation admin) : l'expéditeur est « dans la base » mais n'est pas adhérent actif.
-   *Défaut* : annonce gardée jusqu'à 7 jours, mail « votre compte est en cours de validation », publication dès l'activation.
-3. **Domaine de l'adresse** : le dépôt utilise `generations-medecins.fr` (avec « s »). *Défaut* : `annonce@generations-medecins.fr`.
-4. **Catégorie « session de patient tête »** : je comprends « cession de patientèle » (la seconde variante, obsolète, est abandonnée). Merci de confirmer.
-5. **Contact** : le seul champ obligatoire est satisfait par le compte de l'expéditeur (relais « Répondre »). *Défaut* : un numéro de téléphone saisi par l'auteur peut être affiché aux membres, mais seulement s'il l'a explicitement demandé.
-6. **Identité affichée** : *défaut* « Dr Prénom N., spécialité, département », visible des membres seulement.
-7. **Hors Île-de-France** : *défaut* l'annonce est acceptée et publiée, mais ne figure dans la newsletter qu'à l'ouverture de la région (`REGIONS_ACTIVES=IDF`, modifiable dans l'admin).
-8. **Clé Anthropic** : il n'y en a pas dans le dépôt. Il faut `ANTHROPIC_API_KEY` dans Netlify (§6.1).
-9. **Durée de conservation** : *défaut* e-mail brut effacé après 30 jours ; annonce et données associées effacées 2 ans après sa clôture.
+**Restants, avec le défaut qui s'applique si vous ne répondez pas** :
+
+1. **Compte créé mais pas encore validé** (`en_attente`) : l'annonce est gardée jusqu'à 7 jours, l'auteur reçoit « votre compte est en cours de validation », l'annonce apparaît dans l'onglet admin « À traiter » à côté du compte à valider, et elle est publiée dès l'activation.
+2. **Contact** : le seul champ obligatoire est satisfait par le compte de l'expéditeur (relais « Répondre »). Un numéro de téléphone n'est affiché aux membres que si l'auteur le demande explicitement.
+3. **Identité affichée** : « Dr Prénom N., spécialité, département », visible des membres seulement.
+4. **Hors Île-de-France** : annonce acceptée et publiée, mais absente de la newsletter tant que la région n'est pas ouverte (`REGIONS_ACTIVES=IDF`, modifiable dans l'admin).
+5. **Clé Anthropic** : absente du dépôt ; il faut `ANTHROPIC_API_KEY` dans Netlify (§6.1).
+6. **Conservation** : e-mail brut effacé après 30 jours ; annonce et données associées effacées 2 ans après sa clôture.
+7. **WhatsApp** : choix du canal (§9), seule décision qui bloque vraiment.
+8. **Reprise des anciens adhérents** : colonnes et volume du fichier, date de lancement (§18).
 
 ## 4. Catégories et champs
 
 `sens` : `offre` | `recherche`. `categorie` :
 
-`location_cabinet`, `remplacement`, `collaboration`, `cession_patientele`, `recherche_associe`, `materiel_occasion`,
+`location_cabinet`, `remplacement`, `collaboration`, `recherche_associe`, `materiel_occasion`,
 `secretariat`, `assistant_medical`, `recherche_infirmier`, `colocation`, `autre`.
+
+La **cession de patientèle** n'est pas une catégorie : une annonce qui en relève reçoit le drapeau `categorie_interdite` et passe en modération (un refus automatique risquerait de bloquer à tort des annonces licites, comme la reprise d'un cabinet ou la location). L'interdiction figure dans les CGU (§13).
 
 « Secrétariat », « assistant médical » et « infirmier » : l'auteur est toujours un médecin adhérent ; l'annonce porte sur une personne à recruter. Les paramédicaux ne postent pas.
 
@@ -86,7 +89,8 @@ Prérequis côté vous : l'adresse `annonce@` existe (alias ou boîte) et le jet
 3. **Identification** : `lower(adresse)` ↔ `membres.email`.
    - actif → étape 4 ;
    - existe mais `en_attente` / `suspendu` → mail adapté (en cours de validation ; ou refus si suspendu), annonce `en_attente_compte` 7 jours (sauf suspendu : rejetée) ;
-   - inconnu → mail « Pour que votre annonce soit publiée, adhérez avec **cette adresse** » (lien d'adhésion), annonce `en_attente_compte` 7 jours.
+   - inconnu → mail « Pour que votre annonce soit publiée, adhérez avec **cette adresse** » (lien d'adhésion), annonce `en_attente_compte` 7 jours ;
+   - fiche **reprise d'un ancien adhérent** sans compte activé (§18) → même logique, avec dans le mail son **lien d'activation personnel** (« activez votre compte en un clic, votre annonce sera publiée aussitôt »).
 4. **Pièces jointes** : types autorisés `image/jpeg|png|webp` (3 max) et `application/pdf` (1 max), ≤ 5 Mo chacune ; type vérifié par signature binaire, pas par l'extension ; métadonnées EXIF (GPS compris) supprimées ; stockage dans un bucket **privé** `annonces`, accès par URL signée courte réservée aux membres actifs. Au-delà du quota : surplus ignoré et signalé à l'auteur.
 5. **Analyse IA** (§6) → statut (§7).
 6. **Accusé à l'auteur** : « Votre annonce est en ligne » (avec liens gérer / retirer / pourvue), ou « en cours de vérification », ou questions de complément.
@@ -134,7 +138,7 @@ Deux fournisseurs indépendants limitent les erreurs corrélées et la manipulat
 ```
 
 Drapeaux : `spam`, `arnaque`, `contenu_illegal`, `discrimination`, `promesse_douteuse`, `exercice_illegal`, `loyer_aberrant`, `doublon`,
-`non_concurrence`, `publicite`, `donnees_patient`, `expediteur_non_authentifie`, `hors_perimetre`.
+`non_concurrence`, `publicite`, `categorie_interdite` (cession de patientèle), `donnees_patient`, `expediteur_non_authentifie`, `hors_perimetre`.
 
 ### 6.3 Reformulation
 
@@ -180,24 +184,29 @@ Pas d'échéance, mais :
 
 ## 9. Diffusion externe (Facebook, WhatsApp)
 
-**Contraintes de plateforme à connaître (elles conditionnent le calendrier) :**
+**Facebook** : publication sur une **Page** que vous gérez, via l'API Graph. L'application Meta doit obtenir l'autorisation `pages_manage_posts` (revue Meta : délai hors de notre contrôle). La publication dans des *groupes* par API n'existe plus.
 
-- **Facebook** : l'API Graph permet de publier sur une **Page** que vous gérez, avec une application Meta qui doit **passer la revue de l'autorisation `pages_manage_posts`** (plusieurs jours à semaines, hors de notre contrôle). La publication dans des **groupes** par API n'est plus possible.
-- **WhatsApp** : il n'existe pas d'API pour publier dans un groupe. Possibilités réelles : (a) lien de partage `wa.me` pré-rempli que l'adhérent ou le bureau clique ; (b) l'API WhatsApp Business (Cloud) vers des abonnés ayant donné leur accord, avec modèles de messages approuvés par Meta et facturation à la conversation ; (c) une Chaîne WhatsApp, publiée à la main.
+**WhatsApp** : mise à jour après vérification (décembre 2026). Ce que j'avais écrit (« aucune API pour les groupes ») était périmé. Les options réelles :
 
-**Conception** : une table `annonces_diffusions` et une interface « canal » (`publier(annonce) → {ok, url, erreur}`). Canaux livrés :
-
-| Canal | Livré | Mise en service |
+| Option | Ce que c'est | Contraintes |
 |---|---|---|
-| Facebook Page | connecteur complet, **désactivé par défaut** (`FACEBOOK_ENABLED`) | dès que l'application Meta est approuvée et `FACEBOOK_PAGE_TOKEN` renseigné |
-| WhatsApp | génération du **récapitulatif hebdomadaire** prêt à coller + lien `wa.me`, visible dans l'admin | publication automatique via l'API Business seulement si vous décidez d'ouvrir un compte et des modèles |
+| **A. API officielle Meta (WhatsApp Business Cloud)** | Messages individuels aux membres qui ont accepté, par modèles approuvés. Depuis peu, une **API des groupes** existe aussi. | Vérification de l'entreprise par Meta ; l'API des groupes est réservée aux comptes « Official Business Account » ; les groupes sont **créés par l'API** (on ne publie pas dans vos groupes actuels), sur invitation, les membres décident de rejoindre ; messages facturés ; un numéro dédié. |
+| **B. Zapier + application tierce (ex. 2Chat, Whapi)** | Publie dans **vos groupes existants** (et, pour certains services, dans une Chaîne) depuis un numéro WhatsApp connecté. | Non officiel : risque de **bannissement du numéro** (utiliser un numéro dédié, jamais un numéro personnel) ; dépendance à un service tiers payant. L'application « WhatsApp » native de Zapier ne sait **pas** écrire dans un groupe. |
+| **C. Manuel assisté** | Récapitulatif hebdomadaire prêt à coller + lien `wa.me`, dans l'admin. | Un humain colle le message chaque semaine (30 secondes). |
+
+Je n'ai pas évalué la piste « connecter ChatGPT à WhatsApp » : à ma connaissance elle sert à faire répondre un agent à des conversations, pas à publier dans un groupe.
+
+**Recommandation** : livrer C immédiatement (aucun risque), concevoir le connecteur pour brancher **B** (le plus rapide pour atteindre vos groupes actuels, avec numéro dédié et risque accepté) ou **A** (propre mais long à obtenir). Le choix se fait par une variable (`WHATSAPP_CANAL = manuel | zapier | meta`) sans modifier le reste du code.
+Pour B, le système appelle un *webhook Zapier* (une URL) avec le texte du récapitulatif ; Zapier se charge d'écrire dans le groupe.
+
+**Conception commune** : table `annonces_diffusions`, interface « canal » (`publier(annonce) → {ok, url, erreur}`).
 
 **Règles** :
-- Case à cocher **par annonce**, décochée par défaut ; préférence par défaut dans le compte. Une annonce postée par e-mail n'est diffusée que si la préférence par défaut du compte l'autorise ou si l'auteur coche ensuite l'option sur le site (le lien du mail d'accusé y mène).
-- Les annonces sont réservées aux adhérents, donc la diffusion publique est un **choix explicite** de l'auteur, avec une version « publique » : titre, catégorie, département, résumé court ; **jamais** le contact, les pièces jointes ni le nom de l'auteur.
-- Rythme : un seul envoi hebdomadaire (vendredi, après la newsletter) regroupant les annonces cochées de la semaine, pas une publication par annonce.
+- Case à cocher **par annonce**, décochée par défaut ; préférence par défaut dans le compte. Une annonce postée par e-mail n'est diffusée que si la préférence du compte l'autorise ou si l'auteur coche ensuite l'option sur le site (le lien du mail d'accusé y mène).
+- Les annonces sont réservées aux adhérents ; la diffusion publique est donc un **choix explicite** de l'auteur, avec une version « publique » : titre, catégorie, département, résumé court ; **jamais** le contact, les pièces jointes ni le nom de l'auteur. Pour un groupe WhatsApp *privé* d'adhérents, la même version est utilisée par prudence.
+- Rythme : un seul envoi hebdomadaire (vendredi, après la newsletter) regroupant les annonces cochées de la semaine.
 - Mention « Annonce publiée via Générations Médecins » avec lien.
-- Retrait d'une annonce → suppression du message diffusé quand le canal le permet, sinon note dans l'admin.
+- Retrait d'une annonce → suppression du message diffusé quand le canal le permet (Facebook), sinon note dans l'admin.
 
 ## 10. Interface
 
@@ -226,7 +235,7 @@ Aucune coordonnée, aucun nom, aucune pièce jointe dans ce teaser. L'état « f
 - **Contenu** : annonces `publiee` depuis le dernier envoi, groupées par catégorie. Chaque carte : titre, résumé, ville/département, badge offre/recherche, lien. Section « Toujours disponibles » : seulement un nombre et un lien vers la liste filtrée (les annonces déjà parues ne sont pas répétées).
 - **Aucun texte généré librement** : la newsletter est assemblée par gabarit à partir de champs déjà validés (envoi sans relecture ⇒ pas de risque d'invention). L'IA n'intervient pas à ce stade.
 - **Pas de nouvelle annonce → pas d'envoi** (enregistré dans l'historique, avec la raison).
-- **Envoi** : campagne Brevo (même mécanique que `send-newsletter.js`) ; segment membres complet, segment non-membres en version teaser selon la décision §3.1 ; lien de désinscription Brevo.
+- **Envoi** : campagne Brevo vers la liste des membres (`NEWSLETTER_LIST_ID`, même mécanique que `send-newsletter.js`) ; lien de désinscription Brevo. Les contacts de la liste dont le compte n'est pas encore activé (§18) arrivent sur la page d'activation en cliquant ; les autres sur leur espace.
 - **Idempotence** : table `annonces_newsletters` (période, nombre d'annonces, id campagne Brevo, statut) ; une seule ligne par période.
 - Nature du message : « annonces de membres », sans contact direct ni pièce jointe.
 
@@ -255,7 +264,7 @@ RLS partout : lecture complète = `is_membre_actif() OR is_admin()` ; `anon` n'a
 
 **Textes à mettre à jour** (relecture juridique recommandée) :
 - `politique-confidentialite.html` : nouveaux traitements, sous-traitants **Anthropic** et **OpenAI** (annonces), **Google** (boîte de réception), Brevo, **Meta** si Facebook est activé ; durées de conservation ; nature des données envoyées aux modèles (texte seulement, sans adresse ni pièce jointe).
-- `cgu.html` : retirer « à venir » ; article Petites annonces : contenus interdits (**publicité, clause de non-concurrence**, discrimination, données de patients, exercice illégal), modération automatisée et humaine, retrait, responsabilité de l'auteur, diffusion externe sur option, usage de l'IA.
+- `cgu.html` : retirer « à venir » ; article Petites annonces : contenus interdits (**publicité, clause de non-concurrence**, discrimination, données de patients, exercice illégal), cession de patientèle exclue, modération automatisée et humaine, retrait, responsabilité de l'auteur, diffusion externe sur option, usage de l'IA.
 - Version des CGU incrémentée (`cgu_version`) pour recueillir une nouvelle acceptation.
 
 ## 14. Configuration à fournir
@@ -268,6 +277,8 @@ RLS partout : lecture complète = `is_membre_actif() OR is_admin()` ; `anon` n'a
 | `OPENAI_API_KEY` | contrôle | présente |
 | `BREVO_API_KEY`, `SENDER_EMAIL`, `NEWSLETTER_LIST_ID` | envois | présentes |
 | `ANNONCES_TOKEN_SECRET` | signature des liens de relance | à créer |
+| `ACTIVATION_TOKEN_SECRET` | liens d'activation des anciens adhérents (§18) | à créer |
+| `WHATSAPP_CANAL`, `ZAPIER_WHATSAPP_WEBHOOK` | diffusion WhatsApp (§9) | défaut `manuel` |
 | `CRON_SECRET` | déclenchement planifié | présent |
 | `REGIONS_ACTIVES` | régions ouvertes | défaut `IDF` |
 | `FACEBOOK_ENABLED`, `FACEBOOK_PAGE_ID`, `FACEBOOK_PAGE_TOKEN` | diffusion Facebook | dépend de la revue Meta |
@@ -285,16 +296,43 @@ CSP : ajouter l'hôte du stockage si nécessaire pour les URL signées de pièce
 
 Tout est spécifié ; pour livrer sans rien casser, l'ordre de construction est le suivant. Chaque étape est complète et testable avant la suivante.
 
+0. **Reprise des anciens adhérents** (§18) : prérequis des annonces et de la newsletter, qui s'adressent aux membres.
 1. Migration, RLS, vue `annonces_apercu`, bucket privé.
 2. Ingestion Gmail, vérification d'expéditeur, pièces jointes, analyse IA, états, e-mails automatiques.
 3. Onglet admin Annonces.
 4. Pages membres (liste, détail, Répondre, mes annonces, alertes), relances.
 5. Newsletter du vendredi.
 6. Teaser indexable, CGU et politique de confidentialité.
-7. Connecteurs de diffusion (Facebook désactivé par défaut, WhatsApp en récapitulatif).
+7. Connecteurs de diffusion (Facebook désactivé par défaut ; WhatsApp : manuel livré, Zapier ou Meta selon votre choix).
 
-**Ce qui ne dépend pas de nous et peut retarder la mise en service réelle, même si le code est prêt** : jeton Gmail et adresse `annonce@`, clé Anthropic, approbation Meta pour Facebook, ouverture d'un compte WhatsApp Business (si publication automatique voulue), relecture juridique des CGU. Ces éléments sont isolés derrière des variables d'environnement : leur absence désactive proprement la fonction concernée sans bloquer le reste.
+**Ce qui ne dépend pas de nous et peut retarder la mise en service réelle, même si le code est prêt** : jeton Gmail et adresse `annonce@`, clé Anthropic, approbation Meta pour Facebook, choix et mise en place du canal WhatsApp (§9), relecture juridique des CGU. Ces éléments sont isolés derrière des variables d'environnement : leur absence désactive proprement la fonction concernée sans bloquer le reste.
 
 ## 17. Hors périmètre de cette version
 
 Messagerie interne entre membres, paiement, mise en avant payante, annonces par des non-médecins, publication dans des groupes Facebook, modération par des bénévoles.
+
+## 18. Reprise des anciens adhérents (Jeunes Médecins → Générations Médecins)
+
+**Problème** : le fichier des adhérents repris de l'ancien site n'a pas de comptes sur la nouvelle plateforme. Or les annonces et la newsletter s'adressent aux membres. Il faut les faire passer du fichier au site sans friction, et sans que personne ait à « s'inscrire de zéro ».
+
+**Principe : on crée la fiche, ils n'ont qu'à cliquer.**
+
+1. **Import** (page admin « Reprise », super-admin) : téléversement d'un CSV, **jamais commité** dans le dépôt (données personnelles). Rapport préalable sans rien écrire (« à blanc ») : lignes valides, doublons, adresses invalides, RPPS en double, déjà inscrits sur le nouveau site.
+   Puis import idempotent, clé = adresse e-mail en minuscules.
+2. **Fiches créées dans `membres`** sans compte de connexion : `user_id` vide, `statut = 'actif'` (ils sont déjà adhérents ; à confirmer), `origine = 'reprise_jm'`, `profil_complet = false`, numéro d'adhérent attribué par le mécanisme existant (migration 042). Vérification RPPS lancée ensuite en lot avec `verifier-rpps` ; les non vérifiés sont signalés dans l'admin, sans blocage.
+3. **Un e-mail « Notre site fait peau neuve »** (Brevo transactionnel, charte du site) avec un bouton **Activer mon compte**. Le lien contient un jeton personnel, valable 60 jours et renouvelable, signé (`ACTIVATION_TOKEN_SECRET`) : un lien de connexion Supabase expirerait en quelques heures, avant que beaucoup n'ouvrent le message.
+4. **Au clic** (`activer-compte`) : la fonction crée le compte de connexion (adresse confirmée, puisque le lien est arrivé dans cette boîte), rattache la fiche, ouvre une session, puis affiche une page « Bienvenue » en deux étapes : choisir un mot de passe (ou garder la connexion par lien e-mail), vérifier et compléter la fiche (RPPS, spécialité, code postal), accepter les CGU. Aucune validation admin supplémentaire.
+5. **Sans clic** : relances à J+7 et J+21 (maximum deux), avec un message plus court ; les rebonds et désinscriptions sont respectés ; au-delà, la fiche reste en base, sans compte, et l'adhérent est joignable par la newsletter.
+6. **Inscription directe avec la même adresse** (quelqu'un oublie le mail et va sur la page d'adhésion) : refusée avec un message neutre « si un dossier existe pour cette adresse, un lien d'activation vous est envoyé », identique dans tous les cas pour ne pas révéler qui est adhérent. Évite deux fiches pour une personne et le détournement de compte par quelqu'un qui s'inscrirait avec l'adresse d'autrui.
+
+**Envoi par vagues** (200 à 300 adresses par jour, réglable) pour protéger la réputation d'envoi Brevo et surveiller les rebonds ; une pause automatique si le taux de rebond dépasse un seuil. Tableau de bord admin : envoyés, rebonds, cliqués, comptes activés, relances prévues.
+
+**Lien avec les annonces** : un ancien adhérent qui écrit à `annonce@` avant d'avoir activé son compte reçoit son lien d'activation dans la réponse automatique, et son annonce est publiée dès l'activation (§5.2, §5.4). Les annonces servent donc aussi de moteur d'activation.
+
+**Texte du mail (ébauche)** : « Notre site fait peau neuve. Vous étiez adhérent à Jeunes Médecins ; Générations Médecins prolonge ce travail. Nous avons préparé votre espace avec les informations que vous nous aviez confiées. Un clic pour l'activer, et vous retrouvez en prime les petites annonces, les consultations d'adhérents et SOS Juridique. » À valider avant envoi.
+
+**RGPD** : l'e-mail rappelle l'origine des données (ancien fichier d'adhérents), la finalité, le droit d'opposition et un lien de désinscription ; la base légale (poursuite de l'adhésion) et la bonne information des personnes sont à faire valider, d'autant que le fichier a changé d'organisation. Ajouter `reprise_jm` à l'export `mes-donnees.js` et aux durées de conservation.
+
+**À me fournir** : les colonnes du fichier (au minimum e-mail ; idéalement nom, prénom, RPPS, spécialité, code postal, date d'adhésion), le nombre de lignes, la date d'anciennes cotisations éventuelles (pour décider qui est vraiment « actif »), et le fichier lui-même **par un canal privé**, pas dans le dépôt.
+
+**Risques à tester avant l'envoi massif** : comportement de Supabase quand on crée un compte par l'API avec adresse déjà confirmée ; fiches avec adresses partagées ou périmées ; personnes ayant quitté la profession ; envoi réel sur 5 à 10 adresses de test (équipe du bureau).
