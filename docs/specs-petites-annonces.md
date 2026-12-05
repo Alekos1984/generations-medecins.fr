@@ -196,7 +196,9 @@ Pas d'échéance, mais :
 
 Je n'ai pas évalué la piste « connecter ChatGPT à WhatsApp » : à ma connaissance elle sert à faire répondre un agent à des conversations, pas à publier dans un groupe.
 
-**Recommandation** : livrer C immédiatement (aucun risque), concevoir le connecteur pour brancher **B** (le plus rapide pour atteindre vos groupes actuels, avec numéro dédié et risque accepté) ou **A** (propre mais long à obtenir). Le choix se fait par une variable (`WHATSAPP_CANAL = manuel | zapier | meta`) sans modifier le reste du code.
+**Décision du bureau (5 déc. 2026) : option A, API officielle Meta.** Tant que la vérification de l'entreprise, le numéro dédié et (pour les groupes) le statut « Official Business Account » ne sont pas obtenus, `WHATSAPP_CANAL=meta` produit le récapitulatif manuel (rien n'est envoyé). Le connecteur d'envoi reste à brancher une fois les accès Meta en main.
+
+**Recommandation initiale** : livrer C immédiatement (aucun risque), concevoir le connecteur pour brancher **B** (le plus rapide pour atteindre vos groupes actuels, avec numéro dédié et risque accepté) ou **A** (propre mais long à obtenir). Le choix se fait par une variable (`WHATSAPP_CANAL = manuel | zapier | meta`) sans modifier le reste du code.
 Pour B, le système appelle un *webhook Zapier* (une URL) avec le texte du récapitulatif ; Zapier se charge d'écrire dans le groupe.
 
 **Conception commune** : table `annonces_diffusions`, interface « canal » (`publier(annonce) → {ok, url, erreur}`).

@@ -35,14 +35,14 @@ async function diffuser(annonces) {
   if (wa.length) {
     const texte = texteDiffusion(wa);
     const canal = process.env.WHATSAPP_CANAL || 'manuel';
-    let statut = 'a_faire', mode = canal === 'zapier' ? 'zapier' : 'manuel', erreur = null;
+    let statut = 'a_faire', mode = canal === 'zapier' ? 'zapier' : canal === 'meta' ? 'meta' : 'manuel', erreur = null;
     if (canal === 'zapier' && process.env.ZAPIER_WHATSAPP_WEBHOOK) {
       try {
         const r = await fetch(process.env.ZAPIER_WHATSAPP_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ texte, annonces: wa.map(a => ({ id: a.id, titre: a.titre, url: lienPublic(a) })) }) });
         if (r.ok) statut = 'envoyee'; else { statut = 'erreur'; erreur = `Zapier HTTP ${r.status}`; }
       } catch (e) { statut = 'erreur'; erreur = e.message; }
-    } else if (canal === 'meta') erreur = 'Canal Meta officiel non branché : récapitulatif à publier à la main';
+    } else if (canal === 'meta') erreur = 'Canal Meta choisi, connecteur d\'envoi pas encore activé (en attente du compte WhatsApp Business vérifié) : récapitulatif à publier à la main';
     resultats.push({ canal: 'whatsapp', mode, statut, annonce_ids: wa.map(a => a.id), texte, url_externe: null, erreur });
   }
   for (const r of resultats) await sb('POST', 'annonces_diffusions', r);
